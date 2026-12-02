@@ -2,9 +2,9 @@
 
 # 📦 ReadyBox
 
-**택배 서브터미널 미리 담기 로봇 서비스 · 기획부터 시연까지**
+**택배 서브터미널 자동화 솔루션**
 
-기사가 출근하기 전에 로봇이 배송 순서대로 카세트에 담아 두고, 묶음째 탑차에 실어 주는 서비스입니다.<br>
+기사가 출근하기 전에 로봇이 배송 순서대로 카세트에 담아 두고, 묶음째 탑차에 실어 주는 솔루션입니다.<br>
 서비스 소개 · 운영 관리 콘솔 · 배송 기사 앱 · 3D 디지털 트윈과, 그 바탕이 되는 모의실험을 직접 만들었습니다.
 
 🔗 **[시연 사이트](https://readybox-ops.vercel.app)** · [운영 관리](https://readybox-ops.vercel.app/ops/login.html) · [배송 기사 앱](https://readybox-ops.vercel.app/driver/) · [3D 디지털 트윈](https://readybox-ops.vercel.app/twin/)

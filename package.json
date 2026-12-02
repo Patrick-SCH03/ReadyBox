@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "ReadyBox: 택배 서브터미널 미리 담기 로봇 서비스의 시연물 (서비스 소개 · 운영 관리 · 배송 기사 앱 · 3D 디지털 트윈)",
+  "description": "ReadyBox: 택배 서브터미널 자동화 솔루션 (서비스 소개 · 운영 관리 · 배송 기사 앱 · 3D 디지털 트윈)",
   "license": "MIT",
   "engines": {
     "node": ">=20"
