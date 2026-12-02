@@ -1,0 +1,24 @@
+{
+  "name": "readybox",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ReadyBox: 택배 서브터미널 미리 담기 로봇 서비스의 시연물 (서비스 소개 · 운영 관리 · 배송 기사 앱 · 3D 디지털 트윈)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node tools/serve.mjs 8090",
+    "test": "node --test \"tools/test/*.test.mjs\"",
+    "test:pages": "node tools/smoke.mjs",
+    "deploy": "node tools/deploy.mjs",
+    "deploy:dry": "node tools/deploy.mjs --dry",
+    "shot:ops": "node tools/ops-shot.mjs",
+    "shot:twin": "node tools/twin-record.mjs shot",
+    "record:tour": "node tools/twin-record.mjs tour"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.49.0"
+  }
+}

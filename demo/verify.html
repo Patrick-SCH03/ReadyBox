@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>READY BOX · 검증과 근거</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="icon" type="image/png" href="/brand/favicon.png">
+<link rel="stylesheet" href="demo.css">
+<link rel="stylesheet" href="verify.css">
+</head>
+<body class="vf">
+<header class="top">
+  <div class="brand"><img src="/brand/logo-white.png" width="565" height="160" alt="READY BOX"> <small>검증과 근거 · 모의실험 결과</small></div>
+  <nav class="vnav" aria-label="이 페이지 차례">
+    <a href="#v-head">핵심 결과</a><a href="#v-fair">공정 비교</a><a href="#v-stress">스트레스 시험</a><a href="#v-be">손익분기</a><a href="#v-sens">민감도</a><a href="#v-pack">적재</a><a href="#v-src">숫자 출처</a><a href="#v-lim">한계</a>
+  </nav>
+</header>
+
+<main class="vmain">
+  <!-- 핵심 결과 -->
+  <section id="v-head" class="vsec">
+    <p class="kicker">같은 하루를 현행과 레디박스로 각각 계산한 결과</p>
+    <h1>기사 1인이 터미널에서 쓰는 시간</h1>
+    <div class="heroes" id="heroes"></div>
+    <p class="lead" id="leadTxt"></p>
+  </section>
+
+  <!-- 공정 비교 -->
+  <section id="v-fair" class="vsec">
+    <h2><span>1</span>기준선을 공정하게 맞추면</h2>
+    <p class="desc">레디박스의 기본 계산은 카세트가 다 찬 시각에 기사를 호출합니다. 현행 기사는 07~10시 조별로 출근합니다. 출근 규칙이 다르면 비교가 유리해 보일 수 있어, <b>레디박스 기사도 현행과 같은 시각에 출근해 기다리는 경우</b>를 함께 계산했습니다. 막대 끝의 가는 선은 30회 반복의 5~95% 범위입니다.</p>
+    <div class="chart" id="cFair"></div>
+    <p class="foot" id="fairFoot"></p>
+  </section>
+
+  <!-- 스트레스 -->
+  <section id="v-stress" class="vsec">
+    <h2><span>2</span>스트레스 시험: 조건이 나빠지면</h2>
+    <p class="desc">성수기 물량, 로봇 고장으로 담는 능력이 줄어든 경우, 간선 도착 지연을 각각 넣고 30회씩 반복했습니다. 점 두 개 사이의 선이 줄어든 시간입니다.</p>
+    <div class="legend" id="lgStress"></div>
+    <div class="chart" id="cStress"></div>
+    <div class="tbl-wrap"><table class="tbl" id="tStress"></table></div>
+  </section>
+
+  <!-- 손익분기 -->
+  <section id="v-be" class="vsec">
+    <h2><span>3</span>담는 능력의 손익분기</h2>
+    <p class="desc">레디박스가 늦어지는 유일한 원인은 카세트에 담는 속도입니다. 시간당 담는 개수를 줄여 가며 계산하면, 아래 지점보다 느려질 때 현행보다 오래 걸립니다.</p>
+    <div class="legend" id="lgBe"></div>
+    <div class="chart" id="cBe"></div>
+    <p class="foot" id="beFoot"></p>
+  </section>
+
+  <!-- 민감도 -->
+  <section id="v-sens" class="vsec">
+    <h2><span>4</span>가정값을 하나씩 바꿨을 때 (민감도 11개)</h2>
+    <p class="desc">현장에서 다시 재야 하는 가정값을 위아래로 바꾼 결과입니다. 상자 하나를 다루는 시간(취급 시간)은 현행에만 영향을 주고, 레디박스는 거의 그대로입니다.</p>
+    <div class="legend" id="lgSens"></div>
+    <div class="chart" id="cSens"></div>
+  </section>
+
+  <!-- 적재 -->
+  <section id="v-pack" class="vsec">
+    <h2><span>5</span>적재 모의실험: 한 칸에 얼마나 담기나</h2>
+    <p class="desc">탑차 짐칸 크기(8.55㎥) 하나에 상자를 넣는 방식별 결과입니다(소형 85%, 30회). 카세트 5개로 나눴을 때의 값은 아직 계산하지 않았습니다.</p>
+    <div class="tbl-wrap"><table class="tbl" id="tPack"></table></div>
+    <p class="foot">적재율 = 담긴 상자 부피 합 ÷ 짐칸 부피. 개수는 무너짐 없이 놓인 상자 수. 출처 sim/packing_sim.py · results/packing_summary.json</p>
+  </section>
+
+  <!-- 숫자 출처 -->
+  <section id="v-src" class="vsec">
+    <h2><span>6</span>화면에 나오는 숫자의 출처</h2>
+    <p class="desc">발표와 시연에 나오는 숫자마다 어디서 왔는지, 어떤 성격의 값인지 적었습니다. <i class="tag t-obs">관찰</i> 현장 기록·설문 <i class="tag t-calc">계산</i> 출처 값으로 계산 <i class="tag t-sim">모의</i> 모의실험 결과 <i class="tag t-show">연출</i> 화면을 보여 주려고 정한 값 <i class="tag t-goal">발표 기준</i> 발표 자료에 쓴 값</p>
+    <div class="tbl-wrap"><table class="tbl src" id="tSrc"></table></div>
+  </section>
+
+  <!-- 한계 -->
+  <section id="v-lim" class="vsec">
+    <h2><span>7</span>한계와 다음 실험</h2>
+    <ul class="lim" id="lim"></ul>
+  </section>
+  <p class="foot end">계산: sim/terminal_sim.py · sim/demo_tests.py (씨앗 30개). 가상 터미널은 강서 B터미널 사양(기사 120명, 도크 3개, 간선 17대, 하루 25,000개)으로 만든 것이며 실측 도면이 아닙니다.</p>
+</main>
+<div class="tip" id="tip" hidden></div>
+
+<script src="tests_data.js"></script>
+<script src="verify.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# 모의실험(sim/) · 배송 경로 계산(tools/build_routes.py)에 쓰는 패키지. 설치: pip install -r sim/requirements.txt
+numpy>=1.26
+numba>=0.59
+scipy>=1.11
+# 영상 프레임을 mp4 로 합칠 때만(tools/encode.py): opencv-python

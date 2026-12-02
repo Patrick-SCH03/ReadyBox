@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>READY BOX · 3D 시뮬레이션</title>
+<link rel="icon" type="image/png" href="/brand/favicon.png">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+<style>
+/* 3D 시뮬레이션 화면. 위: 장소 바로가기, 왼쪽: 지금 단계·수치, 아래: 재생 막대. 색은 레디박스 남색 톤 */
+:root{--ink:#e8ebf7;--sub:#a3abcc;--pan:rgba(14,20,64,.88);--pan2:rgba(14,20,64,.72);--acc:#3b4fd8;--lilac:#a9b4f2;--teal:#14b8a6;--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#cfd6de;font-family:"Pretendard","Malgun Gothic",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+#c{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+button{font:inherit;color:inherit}
+.btn,.chk{height:34px;padding:0 13px;border-radius:10px;background:var(--pan);color:var(--ink);font-size:13.5px;font-weight:600;border:1px solid var(--line);display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;white-space:nowrap}
+.btn:hover,.chk:hover{border-color:rgba(255,255,255,.32)}
+.btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri{background:#fff;color:#0e1440;border-color:#fff;font-weight:800}
+.btn.pri:hover{background:#e8ebfd}
+.btn:focus-visible,.chk:focus-within{outline:2px solid var(--lilac);outline-offset:2px}
+.chk input{accent-color:var(--acc);margin:0}
+
+/* 위: 브랜드 · 장소 · 둘러보기·설정·도움말 */
+#top{position:fixed;left:12px;right:12px;top:12px;display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 10px;border-radius:12px;background:var(--pan);font-weight:900;font-size:14.5px;white-space:nowrap}
+.brand img{height:22px;width:auto;display:block}
+.brand small{font-weight:600;color:var(--sub);font-size:12.5px}
+#places{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--pan2);overflow-x:auto;scrollbar-width:none;min-width:0}
+#places::-webkit-scrollbar{display:none}
+#places .btn{background:transparent;border-color:transparent;height:32px}
+#places .btn.on{background:var(--acc)}
+#places .btn b{font-weight:800;color:var(--lilac)}
+#places .btn.on b{color:#fff}
+.right{margin-left:auto;display:flex;gap:6px}
+.icon{width:34px;padding:0;justify-content:center;font-weight:800}
+.pop{position:fixed;top:58px;right:12px;width:250px;padding:12px;border-radius:14px;background:var(--pan);border:1px solid var(--line);display:grid;gap:6px;z-index:5}
+.pop[hidden]{display:none}
+.pop h4{margin:2px 2px 4px;font-size:12px;color:var(--sub);font-weight:700}
+.pop .chk{background:transparent;border:0;height:30px;padding:0 4px;justify-content:space-between}
+.pop .chk span{color:var(--sub);font-size:12px;font-weight:500}
+
+/* 왼쪽: 지금 단계 · 단계 바로가기 · 실시간 수치 */
+#info{position:fixed;left:12px;top:62px;width:300px;max-height:calc(100vh - 150px);overflow:auto;padding:16px;border-radius:16px;background:var(--pan);border:1px solid var(--line);scrollbar-width:thin}
+#info.min{width:auto;padding:0}
+#info.min .in{display:none}
+.ih{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ih h3{margin:0;font-size:12.5px;color:var(--lilac);font-weight:800;letter-spacing:.02em}
+#info.min .ih{padding:9px 12px}
+.ih button{border:0;background:none;color:var(--sub);font-size:12px;cursor:pointer;padding:2px 4px}
+#phNow{margin:10px 0 4px;font-size:19px;font-weight:900;letter-spacing:-.02em;line-height:1.3}
+#phDesc{margin:0;font-size:13px;line-height:1.6;color:#cfd4ec}
+#phases{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:2px}
+#phases li{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;padding:7px 8px;border-radius:9px;font-size:13px;cursor:pointer;color:#cfd4ec}
+#phases li:hover{background:rgba(255,255,255,.06)}
+#phases li.on{background:rgba(59,79,216,.35);color:#fff;font-weight:700}
+#phases li.past{color:#8790b8}
+#phases time{font-variant-numeric:tabular-nums;font-size:12px;color:var(--sub)}
+#phases li.on time{color:var(--lilac)}
+.stats{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.stats table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.stats th{text-align:right;font-weight:700;color:var(--sub);padding:0 0 6px;font-size:11.5px}
+.stats th:first-child{text-align:left}
+.stats td{padding:5px 0;text-align:right;color:#fff;font-weight:700}
+.stats td:first-child{text-align:left;color:#cfd4ec;font-weight:500}
+.stats td.rb{color:#c7d0ff}
+.stats .hint{font-size:11.5px;color:var(--sub);margin-top:8px;line-height:1.5}
+
+/* 아래: 재생 막대 */
+#play{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:16px;background:var(--pan);border:1px solid var(--line);max-width:calc(100vw - 24px)}
+#pp{width:40px;height:40px;border-radius:50%;justify-content:center;padding:0;background:var(--acc);border-color:var(--acc);font-size:14px}
+#clock{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;min-width:64px;text-align:center}
+.tl{position:relative;width:300px}
+#slider{width:100%;accent-color:var(--lilac);margin:0;display:block}
+.ticks{position:relative;height:14px;font-size:10.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+.ticks span{position:absolute;transform:translateX(-50%);top:2px}
+.seg{display:flex;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.seg .btn{border-radius:0;border:0;height:32px;padding:0 10px;font-size:12.5px;background:transparent}
+.seg .btn.on{background:var(--acc)}
+#modes .btn.on[data-mode=current]{background:#64748b}
+
+/* 안내 카드 · 도움말 · 자막 · 알림 */
+#welcome{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 32px));padding:26px 26px 22px;border-radius:20px;background:rgba(14,20,64,.94);border:1px solid var(--line);text-align:center;box-shadow:0 24px 60px rgba(14,20,64,.35)}
+#welcome[hidden],#help[hidden],#tourBar[hidden],#loading[hidden]{display:none}
+#welcome h2{margin:6px 0 8px;font-size:22px;font-weight:900;letter-spacing:-.02em}
+#welcome p{margin:0 0 20px;color:#cfd4ec;font-size:14px;line-height:1.6}
+#welcome .row{display:flex;gap:8px;justify-content:center}
+#welcome .btn{height:42px;padding:0 18px;font-size:14px}
+#help{position:fixed;inset:0;display:grid;place-items:center;background:rgba(14,20,64,.45);z-index:10}
+#help .box{width:min(460px,calc(100vw - 32px));padding:24px;border-radius:18px;background:rgba(14,20,64,.96);border:1px solid var(--line)}
+#help h2{margin:0 0 14px;font-size:18px}
+#help dl{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;margin:0;font-size:13.5px}
+#help dt{color:var(--lilac);font-weight:800;white-space:nowrap}
+#help dd{margin:0;color:#cfd4ec}
+#help .btn{margin-top:18px;width:100%;justify-content:center}
+#tourBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;border-radius:14px;background:var(--pan);border:1px solid var(--line);font-size:13.5px}
+#tourBar .prog{width:180px;height:5px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}
+#tourBar .prog i{display:block;height:100%;width:0;background:var(--lilac)}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#0e1440;color:#cfd4ec;font-size:14px;z-index:20;transition:opacity .4s}
+#loading b{display:block;color:#fff;font-size:20px;margin-bottom:6px;text-align:center}
+#toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);padding:9px 16px;border-radius:12px;background:rgba(14,20,64,.92);font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1}
+
+/* 녹화(영상·운영 화면 CCTV)용 요소 */
+#cctv{position:fixed;right:12px;top:62px;width:404px;font-size:12px;color:var(--sub)}
+#cctvBox{width:400px;height:225px;border:2px solid rgba(14,20,64,.88);border-radius:10px 10px 0 0}
+#cctvT{display:flex;justify-content:space-between;padding:6px 10px;background:var(--pan);border-radius:0 0 10px 10px}
+.rec{color:#f87171;font-weight:700}
+.tag{position:fixed;top:62px;padding:6px 14px;border-radius:10px;font-size:16px;font-weight:800;background:var(--pan)}
+#tagL{left:25%;transform:translateX(-50%)}#tagR{left:75%;transform:translateX(-50%)}
+#title{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(15,23,42,.55);color:#fff;pointer-events:none}
+#title .t0{font-size:30px;color:#a9b4f2;font-weight:700}#title .t1{font-size:104px;font-weight:900}#title .t2{font-size:40px;font-weight:600}
+#cap{position:fixed;left:50%;top:86px;transform:translateX(-50%);display:none;background:rgba(255,255,255,.95);color:#0e1440;border-radius:16px;padding:16px 30px;text-align:center;box-shadow:0 8px 30px rgba(15,23,42,.25);max-width:calc(100vw - 24px)}
+#cap .c1{font-size:30px;font-weight:800;color:#2b37a0}#cap .c2{font-size:21px;color:#475569;margin-top:6px}
+#routePanel{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:150px 20px 30px;background:rgba(15,23,42,.42);pointer-events:none}
+.rp-card{display:grid;grid-template-columns:minmax(0,640px) minmax(0,580px);gap:34px;align-items:center;background:#fff;border-radius:26px;padding:30px 34px;box-shadow:0 14px 40px rgba(15,23,42,.3);max-width:calc(100vw - 40px)}
+.rp-card svg{display:block;width:100%;height:auto}#rpMap{border-radius:14px;background:#f1f4f9}
+.rp-h{font-size:21px;font-weight:800;color:#64748b;margin-bottom:16px}.rp-h b{color:#0e1440}
+.rp-steps{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:12px}
+.rp-steps li{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;font-size:24px;font-weight:700;color:#94a3b8;transition:color .3s}
+.rp-steps li i{width:40px;height:40px;border-radius:11px;font-size:20px;display:grid;place-items:center;font-style:normal;font-weight:900;background:#e2e8f0;color:#64748b;transition:background .3s,color .3s}
+.rp-src{margin-top:10px;font-size:12px;color:#94a3b8}
+.rp-steps li.on{color:#0e1440}.rp-steps li.on i{background:#3b4fd8;color:#fff}.rp-steps li small{display:block;font-size:16px;font-weight:600;color:#64748b}
+@media (max-width:900px){.rp-card{grid-template-columns:1fr;gap:12px;padding:16px}#routePanel{padding-top:130px}.rp-steps li{font-size:14px}}
+#recClock{position:fixed;right:22px;bottom:20px;display:none;padding:8px 16px;border-radius:12px;background:var(--pan);font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+body.rec #info,body.rec #welcome,body.rec #loading,body.rec #toast,body.rec #tourBar,body.rec #help,body.rec #layPop{display:none!important}
+/* 둘러보기 중에는 화면 자막을 크게, 조작 요소는 숨김 */
+body.touring #top,body.touring #play,body.touring #info,body.touring #cctv{display:none}
+body.touring #title .t1{font-size:clamp(44px,8vw,104px)}
+body.touring #title .t0{font-size:clamp(18px,2.4vw,30px)}body.touring #title .t2{font-size:clamp(20px,3vw,40px)}
+body.touring #cap .c1{font-size:clamp(18px,2.4vw,30px)}body.touring #cap .c2{font-size:clamp(14px,1.7vw,21px)}
+
+@media (max-width:1100px){.brand small{display:none}#info{width:260px}.tl{width:200px}}
+@media (max-width:820px){
+  #top{flex-wrap:wrap}
+  .brand{order:0}.right{order:1}#places{order:2;width:100%}
+  #info{top:auto;bottom:178px;left:8px;right:8px;width:auto;max-height:34vh}
+  .tag{top:132px;font-size:13px;padding:4px 10px}
+  #play{flex-wrap:wrap;justify-content:center;bottom:8px;gap:6px 8px}
+  .tl{width:min(260px,52vw)}
+  #speeds .btn{padding:0 8px}
+  #cctv{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="레디박스 서브터미널 3D 장면 · 끌어서 돌리기, 휠로 확대"></canvas>
+
+<div id="top">
+  <div class="brand"><img src="/brand/logo-white.png" width="565" height="160" alt="READY BOX"><small>3D 시뮬레이션</small></div>
+  <div id="places" role="toolbar" aria-label="장소 바로가기">
+    <button class="btn" data-view="aerial" title="터미널 전체 (1)">전체</button>
+    <button class="btn" data-view="dock" title="간선 차량 하차 · 바코드 판독 (2)"><b>①</b>간선 하차</button>
+    <button class="btn" data-view="line" title="분류 라인 · 휠 분기 (3)"><b>②</b>분류 라인</button>
+    <button class="btn" data-view="cell" title="셀 보관대 · 흡착 팔 · 격자 로봇 (4)"><b>③</b>셀 · 로봇</button>
+    <button class="btn" data-view="bay" title="출고 도크 · 배송 차량 (5)"><b>④</b>출고 · 차량</button>
+    <button class="btn" data-view="follow" title="기사 8의 카세트 자리 (6)">기사 8 자리</button>
+    <button class="btn" data-view="plan" title="위에서 내려다본 평면 (7)">평면도</button>
+  </div>
+  <div class="right">
+    <button class="btn pri" id="tourBtn" title="1분 둘러보기 (T)">▶ 1분 둘러보기</button>
+    <button class="btn" id="layBtn" aria-expanded="false" aria-controls="layPop">보기 설정 ▾</button>
+    <button class="btn icon" id="helpBtn" title="조작 방법 (H)" aria-label="조작 방법">?</button>
+  </div>
+</div>
+
+<div id="layPop" class="pop" hidden>
+  <h4>보이는 것</h4>
+  <label class="chk">지붕 <input type="checkbox" data-layer="roof" checked></label>
+  <label class="chk">간선 차량 <input type="checkbox" data-layer="trucks" checked></label>
+  <label class="chk">배송 차량 <input type="checkbox" data-layer="vans" checked></label>
+  <label class="chk">작업자 · 기사 <input type="checkbox" data-layer="people" checked></label>
+  <label class="chk">택배 상자 <input type="checkbox" data-layer="parcels" checked></label>
+  <label class="chk">로봇 · 카세트 <input type="checkbox" data-layer="robots" checked></label>
+  <label class="chk">설비 이름표 <input type="checkbox" data-layer="labels" checked></label>
+  <label class="chk">셀 위 CCTV 화면 <input type="checkbox" data-layer="cctv"></label>
+</div>
+
+<aside id="info" aria-live="polite">
+  <div class="ih"><h3>지금 터미널에서</h3><button id="infoX" aria-expanded="true">접기</button></div>
+  <div class="in">
+    <div id="phNow"></div>
+    <p id="phDesc"></p>
+    <ol id="phases" aria-label="단계로 이동"></ol>
+    <div class="stats" id="stats"></div>
+  </div>
+</aside>
+
+<div id="play">
+  <button class="btn" id="pp" aria-label="재생">▶</button>
+  <div id="clock">07:00</div>
+  <div class="tl">
+    <input type="range" id="slider" min="-30" max="990" step="0.5" value="0" aria-label="시각">
+    <div class="ticks" id="ticks"></div>
+  </div>
+  <div class="seg" id="speeds" title="재생 속도: 실제 1초에 흐르는 시간">
+    <button class="btn" data-speed="10">10초/초</button><button class="btn on" data-speed="30">30초/초</button>
+  </div>
+  <div class="seg" id="modes">
+    <button class="btn" data-mode="current" title="현행: 기사가 레일 앞에서 직접 선별·상차하는 지금 방식">현행</button><button class="btn on" data-mode="readybox" title="레디박스: 로봇이 카세트에 배송 순서대로 미리 적재">레디박스</button><button class="btn" data-mode="split" title="같은 시각을 왼쪽 현행, 오른쪽 레디박스로 비교">나란히 비교</button>
+  </div>
+</div>
+
+<div id="welcome" hidden>
+  <div style="font-size:13px;color:var(--lilac);font-weight:800">READY BOX 3D 시뮬레이션</div>
+  <h2>가상 서브터미널의 하루</h2>
+  <p>간선 도착부터 카세트 적재, 출차까지 07:00~18:00 하루를 재생합니다. 처음이라면 1분 둘러보기를 권합니다.</p>
+  <div class="row"><button class="btn pri" id="wTour">▶ 1분 둘러보기</button><button class="btn" id="wFree">직접 둘러보기</button></div>
+</div>
+
+<div id="help" hidden>
+  <div class="box" role="dialog" aria-label="조작 방법">
+    <h2>조작 방법</h2>
+    <dl>
+      <dt>왼쪽 끌기</dt><dd>장면 돌리기</dd>
+      <dt>오른쪽 끌기</dt><dd>장면 옮기기 (두 손가락 끌기)</dd>
+      <dt>휠</dt><dd>확대 · 축소 (두 손가락 벌리기)</dd>
+      <dt>Space</dt><dd>재생 · 멈춤</dd>
+      <dt>← →</dt><dd>5분 뒤로 · 앞으로</dd>
+      <dt>1 ~ 7</dt><dd>장소 바로가기 (전체 · ① ~ ④ · 기사 8 자리 · 평면도)</dd>
+      <dt>T · H</dt><dd>1분 둘러보기 · 이 안내</dd>
+      <dt>왼쪽 단계</dt><dd>누르면 그 시각 · 그 장소로 이동</dd>
+    </dl>
+    <button class="btn pri" id="helpX">닫기</button>
+  </div>
+</div>
+
+<div id="tourBar" hidden><span id="tourStep">둘러보는 중</span><div class="prog"><i id="tourProg"></i></div><button class="btn" id="tourX">건너뛰기 ✕</button></div>
+<div id="loading"><div><b>READY BOX</b>3D 터미널을 불러오는 중…</div></div>
+<div id="toast" role="status"></div>
+
+<div id="cctv"><div id="cctvBox"></div><div id="cctvT"><span id="cctvN">가상 CCTV 3 · 셀 A2 위</span><span class="rec">● REC</span></div></div>
+<div class="tag" id="tagL" style="display:none">현행</div><div class="tag" id="tagR" style="display:none">레디박스</div>
+<div id="title"><div class="t0" id="ti0"></div><div class="t1" id="ti1"></div><div class="t2" id="ti2"></div></div>
+<div id="recClock"></div>
+<div id="cap"><div class="c1" id="cap1"></div><div class="c2" id="cap2"></div></div>
+<!-- 둘러보기: 배송 경로 최적화 → 카세트 적재 위치 (기사 8 · 1회전) -->
+<div id="routePanel"><div class="rp-card"><svg id="rpMap" viewBox="0 0 460 330" aria-hidden="true"></svg><div class="rp-side"><div class="rp-h" id="rpHead"></div><ol class="rp-steps" id="rpSteps"></ol><svg id="rpTruck" viewBox="0 0 420 150" aria-hidden="true"></svg><div class="rp-src">정류장 · 도로 데이터 © OpenStreetMap contributors</div></div></div></div>
+<script src="../viz/data.js"></script>
+<script src="../viz/stage.js"></script>
+<script src="../ops/routes_data.js"></script>
+<script type="module" src="twin.js"></script>
+</body>
+</html>

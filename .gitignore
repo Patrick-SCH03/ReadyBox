@@ -1,0 +1,24 @@
+# 설치물 · 캐시
+node_modules/
+__pycache__/
+*.pyc
+*.nbi
+*.nbc
+
+# 로컬 설정 (키 · 배포 계정). 보기는 .env.example
+.env
+.env.*
+!.env.example
+
+# 공개하지 않는 로컬 보관물 (옛 영상 작업 · 보도 사진)
+_local/
+
+# 화면 · 영상 프레임 출력
+shots/
+frames*/
+*.jpg
+!landing/img/*.jpg
+
+# 로컬 도구 · 배포 설정
+.claude/
+.vercel/

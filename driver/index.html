@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>READY BOX 기사</title>
+<meta name="theme-color" content="#0e1440">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RB 기사">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<!-- 데스크톱에서 볼 때만: 휴대폰 틀 옆 설명 -->
+<aside class="intro">
+  <div class="intro-in">
+    <a class="back" href="/">‹ 서비스 소개</a>
+    <img class="intro-logo" src="/brand/logo-white.png" width="565" height="160" alt="READY BOX">
+    <h1>배송 기사 앱</h1>
+    <p>배송 기사가 휴대폰으로 쓰는 화면입니다. 오늘 물량, 카세트 준비 상태, 실시간 지도 경로, 정류장별 카세트 칸을 한곳에서 봅니다.</p>
+    <ul>
+      <li><b>오늘</b> 지금 할 일 · 일정 · 알림 · 센터에 알리기</li>
+      <li><b>경로</b> 실시간 지도 · 정류장 순서 · 길 안내 · 음성 안내</li>
+      <li><b>카세트</b> 구역 5개 · 이번 집 칸 표시</li>
+      <li><b>내 정보</b> 근무 요약 · 처리 기록</li>
+    </ul>
+  </div>
+</aside>
+
+<div class="phone" id="phone">
+  <!-- 불러오는 중 -->
+  <div class="screen boot" id="boot"><div class="logo"></div><b>READY BOX</b><span>오늘 배송 정보를 불러오는 중…</span></div>
+
+  <!-- 시작: 기사 번호 -->
+  <form class="screen login" id="login" hidden autocomplete="off">
+    <div class="login-top">
+      <img class="login-logo" src="/brand/logo.png" width="565" height="160" alt="READY BOX">
+      <h1>배송 기사 앱</h1>
+      <p>레디박스 1센터</p>
+    </div>
+    <label for="dno">기사 번호</label>
+    <div class="dno"><span>기사</span><input id="dno" type="number" inputmode="numeric" min="1" max="120" value="37" required></div>
+    <p class="hint">1 ~ 120 · 시연용 화면으로 입력값은 이 휴대폰에만 남습니다.</p>
+    <button class="primary" type="submit">시작하기</button>
+  </form>
+
+  <!-- 본 화면 -->
+  <div class="app" id="app" hidden>
+    <header class="bar">
+      <div class="who"><b id="whoName">기사 37</b><span id="whoSub">레디박스 1센터</span></div>
+      <div class="bar-r">
+        <button class="voice" id="voiceBtn" aria-label="음성 안내" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        <button class="clock" id="clockBtn" aria-label="시각 · 시연 설정"><span class="dot" id="clockDot"></span><b id="clock">07:58</b></button>
+      </div>
+    </header>
+
+    <main class="views">
+      <!-- 오늘 -->
+      <section class="view on" id="v-home" aria-label="오늘">
+        <div class="date" id="today"></div>
+        <article class="now-card" id="nowCard"></article>
+        <div class="tiles" id="tiles"></div>
+        <h2 class="sec">오늘 일정</h2>
+        <ol class="timeline" id="timeline"></ol>
+        <h2 class="sec">알림</h2>
+        <ul class="notes" id="notes"></ul>
+        <button class="ghost" id="reportBtn">센터에 알리기 · 문제 신고</button>
+      </section>
+
+      <!-- 경로 -->
+      <section class="view" id="v-route" aria-label="경로">
+        <div class="map-wrap">
+          <div id="map"></div>
+          <svg id="smap" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" hidden></svg>
+          <div class="map-top">
+            <div class="seg" id="tripSeg"><button data-tr="0" class="on">1회전</button><button data-tr="1">2회전</button></div>
+            <div class="mt-r"><button class="pill" id="trafBtn" aria-label="교통 상태 색 켜기·끄기">교통</button><button class="round" id="locBtn" aria-label="내 차 위치로">◎</button></div>
+          </div>
+          <div class="map-leg" id="mapLeg"></div>
+        </div>
+        <div class="sheet">
+          <div class="grab sheet-grab" id="sheetGrab" role="button" tabindex="0" aria-label="목록 판 올리기·내리기 (끌거나 누르기)"></div>
+          <div class="next" id="nextBox"></div>
+          <div class="livebox" id="liveBox"></div>
+          <div class="list-h"><b id="listTitle">정류장</b><span id="listSub"></span></div>
+          <ol class="stops" id="stops"></ol>
+          <p class="map-src">정류장 · 도로 데이터 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</p>
+        </div>
+      </section>
+
+      <!-- 카세트 -->
+      <section class="view" id="v-cas" aria-label="카세트">
+        <div class="cas-head">
+          <div class="seg" id="casSeg"><button data-tr="0" class="on">1회전</button><button data-tr="1">2회전</button></div>
+          <p id="casSub"></p>
+        </div>
+        <div class="light" id="light"></div>
+        <div class="truck">
+          <div class="truck-door">문 쪽 · 먼저 꺼냄</div>
+          <div class="cassettes" id="cassettes"></div>
+          <div class="truck-door in">안쪽</div>
+        </div>
+        <p class="cas-help">구역 1이 문 쪽, 구역 5가 안쪽입니다. 배송 순서대로 꺼내면 되고, 정류장에 도착하면 이번 집 칸에 불이 들어옵니다.</p>
+      </section>
+
+      <!-- 내 정보 -->
+      <section class="view" id="v-me" aria-label="내 정보">
+        <div class="me-top"><div class="avatar" id="avatar">37</div><div><b id="meName">기사 37</b><span id="meSub"></span></div></div>
+        <h2 class="sec">오늘 근무</h2>
+        <dl class="kv" id="work"></dl>
+        <h2 class="sec">처리 기록</h2>
+        <ul class="log" id="log"></ul>
+        <h2 class="sec">실시간 도로 상황</h2>
+        <div class="demo">
+          <div class="seg wide" id="basisSeg"><button data-b="now">지금 실제 교통</button><button data-b="sim">출차 시각 예측</button></div>
+          <p class="note" id="basisNote"></p>
+          <button class="ghost slim" id="resetOrder">다시 짠 순서 모두 지우기</button>
+        </div>
+        <h2 class="sec">시각 · 시연 설정</h2>
+        <div class="demo">
+          <p class="note" id="liveNote"></p>
+          <label>시각 <b id="demoT"></b></label>
+          <input type="range" id="demoR" min="0" max="660" step="1">
+          <div class="seg wide" id="speedSeg"><button data-live="1" class="on">실시간</button><button data-s="1">1배속</button><button data-s="60">1분/초</button><button data-s="300">5분/초</button></div>
+          <div class="jumps" id="jumps"></div>
+        </div>
+        <button class="ghost" id="install">홈 화면에 추가하는 방법</button>
+        <button class="ghost danger" id="logout">기사 바꾸기</button>
+      </section>
+    </main>
+
+    <nav class="tabs" id="tabs">
+      <button data-v="home" class="on"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>오늘</button>
+      <button data-v="route"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>경로</button>
+      <button data-v="cas"><svg viewBox="0 0 24 24"><path d="M3 5h18v3H3zM3 10.5h18v3H3zM3 16h18v3H3z"/></svg>카세트</button>
+      <button data-v="me"><svg viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm-8 9c0-4 3.6-7 8-7s8 3 8 7z"/></svg>내 정보</button>
+    </nav>
+
+    <!-- 정류장 자세히 (아래에서 올라오는 판) -->
+    <div class="dim" id="dim" hidden></div>
+    <section class="detail" id="detail" hidden aria-modal="true" role="dialog"></section>
+    <input type="file" id="photo" accept="image/*" capture="environment" hidden>
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+</div>
+
+<script src="../viz/data.js"></script>
+<script src="../viz/stage.js"></script>
+<script src="../ops/config.js"></script>
+<script src="../ops/routes_data.js"></script>
+<script src="../ops/route.js"></script>
+<script src="../ops/live.js"></script>
+<script src="../ops/common.js"></script>
+<script src="model.js"></script>
+<script src="map.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

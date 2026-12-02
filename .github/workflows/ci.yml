@@ -1,0 +1,29 @@
+# 브라우저 없이 도는 검사: 단위 시험(로컬 서버 · 길찾기 중계 입력 검사 · 데이터 파일 아귀) + 문법 검사
+# 화면을 실제로 여는 점검(npm run test:pages)은 Chrome 과 그래픽이 필요해 개발 컴퓨터에서 돌림.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 단위 시험
+        run: npm test
+      - name: 화면 스크립트 문법
+        run: |
+          for f in ops/*.js ops/api/*.mjs driver/*.js twin/twin.js twin/tour.mjs viz/stage.js demo/*.js landing/*.js tools/*.mjs tools/lib/*.mjs; do
+            node --check "$f"
+          done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: 파이썬 문법
+        run: python -m py_compile sim/*.py tools/*.py

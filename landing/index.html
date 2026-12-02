@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>READY BOX · 택배 서브터미널 상차 자동화</title>
+<meta name="description" content="배송 기사 도착 전, 로봇이 배송 순서에 따라 카세트 적재를 완료합니다. 기사는 카세트를 차량에 장착한 뒤 즉시 출차합니다.">
+<meta name="theme-color" content="#0e1440">
+<link rel="icon" type="image/png" href="/brand/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="READY BOX · 택배 서브터미널 상차 자동화">
+<meta property="og:description" content="배송 기사 도착 전, 로봇이 배송 순서에 따라 카세트 적재를 완료합니다. 분류·상차 시간 70% 단축.">
+<meta property="og:image" content="https://readybox-ops.vercel.app/landing/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="/landing/img/hero_cells.webp" fetchpriority="high">
+<link rel="stylesheet" href="/landing/landing.css">
+</head>
+<body>
+<div class="prog" id="prog" aria-hidden="true"></div>
+<a class="skip" href="#why">본문 바로가기</a>
+<header id="hd">
+  <div class="wrap nav">
+    <a class="logo" href="#top" aria-label="READY BOX 처음으로"><img src="/brand/logo-white.png" width="565" height="160" alt="READY BOX"></a>
+    <nav class="menu" id="menu">
+      <a href="#why">도입 배경</a><a href="#how">작동 방식</a><a href="#case">도입 효과</a><a href="#ops">플랫폼</a><a href="#plan">도입 방식</a><a href="#faq">자주 묻는 질문</a>
+      <a class="m-drv" href="/driver/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18h3" stroke-linecap="round"/></svg>배송 기사 앱</a>
+      <a class="m-login" href="/ops/login.html">운영 관리 로그인</a>
+    </nav>
+    <a class="drv" href="/driver/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18h3" stroke-linecap="round"/></svg>배송 기사 앱</a>
+    <a class="login" href="/ops/login.html">운영 관리 로그인</a>
+    <button class="burger" id="burger" aria-label="메뉴 열기" aria-expanded="false" aria-controls="menu"><span></span></button>
+  </div>
+</header>
+
+<!-- 첫 화면 -->
+<section class="hero" id="top">
+  <img src="/landing/img/hero_cells.webp" width="1920" height="1010" alt="격자 로봇이 셀 보관대의 카세트 묶음에 상자를 담는 장면" fetchpriority="high" decoding="async">
+  <video id="heroV" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="/landing/video/hero.mp4" data-src-m="/landing/video/hero_m.mp4"></video>
+  <div class="wrap">
+    <p class="eyebrow">택배 서브터미널 상차 자동화 솔루션</p>
+    <h1>분류부터 상차까지, <br>자동으로.</h1>
+    <p>배송 기사 도착 전, 로봇이 배송 순서에 따라 <br>카세트 적재를 완료합니다.</p>
+    <div class="ctas">
+      <a class="btn pri" href="#how">작동 방식 보기</a>
+      <a class="btn line" href="#ops">직접 체험하기</a>
+    </div>
+    <div class="hero-foot">
+      <ul class="hero-stats" aria-label="도입 효과 요약">
+        <li><b>−70%</b><span>기사 1인 분류·상차 시간</span></li>
+        <li><b>연 2.8만 시간</b><span>터미널 연간 절감 시간</span></li>
+      </ul>
+      <ul class="chips" aria-label="특징">
+        <li>기존 분류 설비 유지</li>
+        <li>물품이 바닥에 닿지 않는 공정</li>
+        <li>운영 관리 · 기사 앱 포함</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 왜 필요한가 -->
+<section id="why">
+  <div class="wrap center rv">
+    <p class="eyebrow">도입 배경</p>
+    <h2>택배는 배송 순서대로 입고되지 않습니다.</h2>
+    <p class="lead">현행 터미널 분류는 권역 단위에서 끝나며, 이후의 개별 분류와 상차는 배송 기사가 직접 수행합니다.</p>
+  </div>
+  <div class="wrap">
+    <ol class="flowline rv" aria-label="택배가 기사 차에 실리기까지">
+      <li><div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M4 14h26v20H4zM30 20h8l6 7v7H30"/><circle cx="12" cy="36" r="4" fill="#fff"/><circle cx="36" cy="36" r="4" fill="#fff"/></svg></div><b>간선 하차</b></li>
+      <li><div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 14V8h6M36 8h6v6M42 34v6h-6M12 40H6v-6M14 16v16M20 16v16M25 16v16M31 16v16M35 16v16"/></svg></div><b>바코드 판독</b></li>
+      <li><div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M6 24h14l8-12h14M20 24h22M20 24l8 12h14"/></svg></div><b>권역 분류</b></li>
+      <li class="hot"><div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M8 18l10-6 10 6v12l-10 6-10-6zM8 18l10 6 10-6M18 24v12"/><circle cx="36" cy="14" r="6"/><path d="M40 18l5 5" stroke-linecap="round"/></svg></div><b>개별 분류</b></li>
+      <li class="hot"><div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M6 36h36M10 36V26h10v10M20 36V18h10v18M30 36V10h10v26"/></svg></div><b>순차 상차</b></li>
+      <li><div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M8 22 24 9l16 13v17H8z"/><path d="M19 39V28h10v11"/></svg></div><b>배송</b></li>
+    </ol>
+    <p class="flow-note rv">READY BOX는 <b>기사 수작업 두 단계</b>를 로봇 공정으로 대체합니다.</p>
+    <div class="pains">
+      <div class="pain rv"><div class="no">01</div><h3>장시간 육안 분류</h3><p>간선 차량 1대 분류에 평균 1시간이 소요되며, 작업 내내 컨베이어를 주시해야 합니다.</p></div>
+      <div class="pain rv"><div class="no">02</div><h3>중복 상차</h3><p>후순위 구역 물품은 차량 앞에 임시 적치한 뒤 다시 적재합니다.</p></div>
+      <div class="pain rv"><div class="no">03</div><h3>숙련도에 따른 편차</h3><p>작업 속도가 경력에 좌우되어 신규 기사의 진입 장벽이 높습니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 작동 방식: 스크롤에 맞춰 영상이 바뀜 -->
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="rv">
+      <p class="eyebrow">작동 방식</p>
+      <h2>물품 1개가 차량에 실리기까지</h2>
+      <p class="lead">하차부터 출차까지, 물품은 한 번도 바닥에 내려지지 않습니다.</p>
+    </div>
+    <div class="story">
+      <div class="stage" id="stage">
+        <video muted loop playsinline preload="none" poster="/landing/img/how_1.webp" data-src="/landing/video/how_1.mp4" aria-label="하차 로봇이 짐칸의 물품을 집어 컨베이어에 올리는 장면" class="on"></video>
+        <video muted loop playsinline preload="none" poster="/landing/img/how_2.webp" data-src="/landing/video/how_2.mp4" aria-label="분류 라인 위 물품이 담당 셀로 이동하는 장면"></video>
+        <video muted loop playsinline preload="none" poster="/landing/img/how_3.webp" data-src="/landing/video/how_3.mp4" aria-label="격자 로봇이 카세트에 물품을 적재하는 장면"></video>
+        <video muted loop playsinline preload="none" poster="/landing/img/how_4.webp" data-src="/landing/video/how_4.mp4" aria-label="카세트 5개가 배송 차량 짐칸으로 들어가는 장면"></video>
+        <video muted loop playsinline preload="none" poster="/landing/img/how_5.webp" data-src="/landing/video/how_5.mp4" aria-label="도크에서 배송 차량이 출차하는 장면"></video>
+        <div class="stage-ui" aria-hidden="true"><b id="stageNo">01 / 05</b><span id="stageName">하차 · 바코드 판독</span><div class="bars" id="bars"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+      </div>
+      <ol class="steps" id="steps">
+        <li class="on" data-step="0"><div class="no">01</div><h3>하차 · 바코드 판독</h3><p>하차 로봇이 짐칸의 물품을 흡착 팔로 집어 컨베이어에 올립니다. 물품은 바닥을 거치지 않고 분류 라인으로 이어지며, 바코드를 한 번 판독하면 담당 기사와 배송 구역, 카세트 안 위치가 확정됩니다.</p><div class="fact"><span>흡착 팔 하차 로봇</span><span>판독 1회로 위치 확정</span></div></li>
+        <li data-step="1"><div class="no">02</div><h3>셀 단위 분기</h3><p>기존 분류 설비가 물품을 담당 셀로 보냅니다. 설비를 교체하지 않고 그 후단에 셀을 설치합니다.</p><div class="fact"><span>기존 설비 유지</span><span>셀 1개 = 기사 6명 · 카세트 30개</span></div></li>
+        <li data-step="2"><div class="no">03</div><h3>배송 순서대로 사전 적재</h3><p>흡착 팔이 물품을 집어 올리면 격자 로봇이 계산된 카세트 위치에 내려놓습니다. 기사가 도착하기 전에 적재가 끝납니다.</p><div class="fact"><span>셀당 격자 로봇 4대</span><span>기사 도착 전 완료</span></div></li>
+        <li data-step="3"><div class="no">04</div><h3>묶음 단위 일괄 상차</h3><p>카세트 5개는 한 묶음입니다. 다 차면 AMR이 묶음째 출고대로 옮겨 두고, 기사가 도크에 차량을 대면 묶음이 한 번에 실립니다. 적재 위치가 곧 배송 순서이므로 별도 정렬이 필요하지 않습니다.</p><div class="fact"><span>카세트 5개 = 한 묶음</span><span>AMR 이송</span><span>상차 약 5분</span></div></li>
+        <li data-step="4"><div class="no">05</div><h3>출차 · 배송지별 안내</h3><p>실제 도로 거리로 산출한 순서대로 배송합니다. 배송지에 도착하면 앱과 표시등이 해당 물품의 위치를 안내합니다.</p><div class="fact"><span>도로 거리 기준 순서</span><span>앱 · 표시등 안내</span></div></li>
+      </ol>
+    </div>
+    <div class="how-more rv">
+      <a class="btn pri" href="/twin/">3D 시뮬레이션에서 전체 공정 보기</a>
+    </div>
+  </div>
+</section>
+
+<!-- 하루 -->
+<section class="day">
+  <div class="wrap">
+    <div class="rv">
+      <p class="eyebrow">서비스 흐름</p>
+      <h2>READY BOX 운영 프로세스</h2>
+      <p class="lead">전일 물량 예측부터 집화·반품까지, 배송 기사는 3·4단계만 수행합니다.</p>
+    </div>
+    <ol class="days rv">
+      <li><svg class="di" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20V10M10 20V6M16 20v-8M22 20V4" stroke-linecap="round"/></svg><h3>물량 예측</h3><p>전일 야간에 물량을 예측하여 배송 구역과 경로를 확정합니다.</p></li>
+      <li><svg class="di" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8l6-4 6 4v8l-6 4-6-4zM4 8l6 4 6-4M10 12v8"/><path d="M19 9v10M16 16l3 3 3-3" stroke-linecap="round"/></svg><h3>분류 · 사전 적재</h3><p>간선 도착 즉시 로봇이 배송 순서대로 카세트에 적재합니다.</p></li>
+      <li class="hot"><svg class="di" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 7h13v10H2zM15 10h4l3 3v4h-7"/><circle cx="6" cy="18.5" r="1.8"/><circle cx="18" cy="18.5" r="1.8"/></svg><h3>카세트 상차 · 출차</h3><p>기사는 카세트를 차량에 장착한 뒤 즉시 출차합니다.</p></li>
+      <li><svg class="di" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3zM9.5 20h5" stroke-linecap="round"/></svg><h3>앱 · 표시등 안내</h3><p>배송지에 도착하면 해당 물품을 앱과 표시등으로 안내합니다.</p></li>
+      <li><svg class="di" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>카세트 교체</h3><p>복귀 시 카세트만 교체하여 2회차 배송을 진행합니다.</p></li>
+      <li><svg class="di" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-4" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>집화 · 반품</h3><p>집화 및 반품 물품은 카세트 단위로 반납합니다.</p></li>
+    </ol>
+    <p class="days-note rv"><b>품질 지표</b>출차 소요 시간, 오배송 건수, 파손 건수를 일 단위로 기록합니다.</p>
+  </div>
+</section>
+
+<!-- 효과 -->
+<section class="case" id="case">
+  <div class="wrap">
+    <div class="rv">
+      <p class="eyebrow">도입 효과 · 배송 기사 1인 기준</p>
+      <h2>분류·상차 시간 70% 단축.</h2>
+      <p class="lead">기사 1인 · 1회차 약 120개 · 배송지 약 86곳 기준</p>
+    </div>
+    <div class="vs rv">
+      <div class="side">
+        <span class="tag">현행</span>
+        <div class="k">일 분류 · 상차 시간</div>
+        <div class="v"><span data-count="2.6">2.6</span><small>시간</small></div>
+        <ol><li>컨베이어에서 담당 물품 선별</li><li>바닥 임시 적치 및 정렬</li><li>개별 수작업 상차</li></ol>
+      </div>
+      <div class="arrow" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 24h30M28 14l10 10-10 10"/></svg></div>
+      <div class="side rb">
+        <span class="tag">READY BOX</span>
+        <div class="k">일 분류 · 상차 시간</div>
+        <div class="v"><span data-count="0.8">0.8</span><small>시간</small></div>
+        <ol><li>전일 야간 5개 구역 분할</li><li>새벽 적재 위치 자동 배정</li><li>카세트 5개 장착 후 출차</li></ol>
+      </div>
+    </div>
+    <div class="stats rv">
+      <div class="stat"><span>기사 1인 일 절감 시간</span><b>1.8시간<small>−70%</small></b></div>
+      <div class="stat"><span>터미널 연간 절감 시간 (기사 52명)</span><b>연 2.8만 시간</b></div>
+    </div>
+    <div class="calc rv">
+      <div>
+        <h3>터미널 규모별 절감 시간</h3>
+        <p class="hint">배송 기사 수를 조정해 보십시오.</p>
+        <label for="cN">배송 기사 수 <output id="cNv" for="cN">52명</output></label>
+        <input type="range" id="cN" min="10" max="300" step="1" value="52" aria-describedby="cNote">
+        <div class="ticks" aria-hidden="true"><span>10명</span><span>300명</span></div>
+      </div>
+      <div class="calc-out" aria-live="polite">
+        <div><span>하루</span><b><i id="cDay">94</i><small>시간</small></b></div>
+        <div><span>한 달 (25일)</span><b><i id="cMon">2,340</i><small>시간</small></b></div>
+        <div class="big"><span>1년 (300일)</span><b><i id="cYear">28,080</i><small>시간</small></b></div>
+      </div>
+    </div>
+    <p class="src rv" id="cNote">도입 전 수치: 택배 기사 설문(2025) · READY BOX 수치: 모의 운영 결과(현장 실증 전) · 계산은 기사 1인 일 1.8시간 절감, 연 300일 운영 기준</p>
+  </div>
+</section>
+
+<!-- 플랫폼: 운영 관리 · 기사 앱 · 3D 시뮬레이션 -->
+<section class="ops" id="ops">
+  <div class="wrap">
+    <div class="ops-head rv">
+      <div>
+        <p class="eyebrow">플랫폼 · 운영 관리</p>
+        <h2>터미널 운영 현황을 한 화면에서</h2>
+        <p class="lead">공정 흐름과 병목, 셀 로봇, 배송 경로, 현장 CCTV를 하나의 화면에서 관리합니다.</p>
+      </div>
+      <div class="tabs" id="tabs" role="tablist" aria-label="운영 관리 화면">
+        <button role="tab" data-img="/landing/img/ops_dash.webp" data-alt="운영 관리 대시보드" class="on" aria-selected="true">대시보드</button>
+        <button role="tab" data-img="/landing/img/ops_map.webp" data-alt="배송 경로 실시간 지도" aria-selected="false">배송 경로</button>
+        <button role="tab" data-img="/landing/img/ops_cctv.webp" data-alt="현장 CCTV" aria-selected="false">현장 CCTV</button>
+      </div>
+    </div>
+    <div class="shot rv"><img id="shot" src="/landing/img/ops_dash.webp" width="3200" height="2000" alt="운영 관리 대시보드" loading="lazy" decoding="async"></div>
+    <div class="caps">
+      <div class="rv"><h4>공정 흐름 · 병목</h4><p>하차부터 배송 완료까지 단계별 처리량과 대기를 보여 주고, 가장 긴 대기를 짚어 줍니다.</p></div>
+      <div class="rv"><h4>배송 경로</h4><p>배송 구역, 배송 순서, 차량 위치를 지도에서 확인합니다.</p></div>
+      <div class="rv"><h4>이슈 관리</h4><p>흡착 실패, 설비 고장, 기사 신고를 즉시 통보하고 다음 조치와 처리 이력을 기록합니다.</p></div>
+    </div>
+    <div class="suite">
+      <article class="card-app rv">
+        <div>
+          <p class="eyebrow">배송 기사 앱</p>
+          <h3>기사는 도크 번호와 <br>다음 배송지만 확인합니다.</h3>
+          <p>출근 시각부터 배송 완료까지, 필요한 정보만 순서대로 안내합니다.</p>
+          <ul>
+            <li>카세트 준비 상태와 도크, 출차 시각 안내</li>
+            <li>실시간 교통을 반영한 경로, 카카오내비 길안내 연동</li>
+            <li>배송지별 카세트 칸 표시, 음성 안내</li>
+            <li>미배송 사유 기록, 센터 신고</li>
+          </ul>
+          <a class="btn white" href="/driver/" target="_blank" rel="noopener">기사 앱 열기</a>
+        </div>
+        <div class="phones" aria-hidden="true">
+          <span class="ph"><img src="/landing/img/app_route.webp" width="780" height="1688" alt="" loading="lazy" decoding="async"></span>
+          <span class="ph b"><img src="/landing/img/app_cas.webp" width="780" height="1688" alt="" loading="lazy" decoding="async"></span>
+        </div>
+      </article>
+      <article class="card-3d rv">
+        <img src="/landing/img/panel_aerial.webp" width="2880" height="1620" alt="서브터미널 전경과 출차하는 배송 차량" loading="lazy" decoding="async">
+        <div>
+          <p class="eyebrow">3D 시뮬레이션</p>
+          <h3>도입 전에 <br>터미널의 하루를 재현합니다.</h3>
+          <p>물품 25,000개와 기사 120명의 하루를 현행 방식과 나란히 비교합니다.</p>
+          <a class="btn white" href="/twin/">시뮬레이션 열기</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 도입 -->
+<section id="plan">
+  <div class="wrap">
+    <div class="rv">
+      <p class="eyebrow">도입 방식</p>
+      <h2>택배 서브터미널부터 적용합니다</h2>
+      <p class="lead">기존 분류 설비를 그대로 유지한 채 후단에 설치합니다.</p>
+    </div>
+    <div class="fits">
+      <div class="fit rv"><span class="tag">1차 대상</span><h3>택배사 서브터미널</h3><p>터미널과 대리점을 운영하는 택배사</p></div>
+      <div class="fit next rv"><span class="tag">확장 대상</span><h3>대형 유통사 배송망</h3><p>자체 배송망을 보유한 유통사</p></div>
+    </div>
+    <div class="plans">
+      <div class="plan rv"><div class="no">01</div><h4>운영 시스템 구독</h4><p>물량 예측, 구역 배정, 경로 산출 기능을 월 구독 방식으로 제공합니다.</p></div>
+      <div class="plan rv"><div class="no">02</div><h4>성과 수수료 <em>성과 발생 시</em></h4><p>오배송·재배송·파손 감소로 절감한 비용을 일정 비율로 배분합니다.</p></div>
+      <div class="plan rv"><div class="no">03</div><h4>설비 리스 · 설치</h4><p>카세트 및 로봇 설비는 리스 또는 설치 방식 중 선택할 수 있습니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 자주 묻는 질문 -->
+<section id="faq">
+  <div class="wrap">
+    <div class="center rv">
+      <p class="eyebrow">자주 묻는 질문</p>
+      <h2>도입 전에 확인하실 내용</h2>
+    </div>
+    <div class="faq rv">
+      <details open><summary>기존 분류 설비를 교체해야 합니까?</summary><p>교체하지 않습니다. 바코드 스캐너와 분류기 등 기존 설비는 그대로 두고, 그 후단에 셀과 출고대를 설치합니다.</p></details>
+      <details><summary>배송 차량을 바꿔야 합니까?</summary><p>차량은 그대로 사용합니다. 카세트 5개 묶음을 한 번에 싣기 위해 짐칸 바닥에 이송 장치(무빙 플로어)만 추가합니다.</p></details>
+      <details><summary>로봇이 다루기 어려운 물품은 어떻게 처리합니까?</summary><p>품목은 바코드로 식별하고 비전은 형상과 자세만 확인합니다. 봉투형 물품은 배송지별 자루 단위로 적재하며, 대형 · 파손주의 물품은 작업자가 별도 처리합니다.</p></details>
+      <details><summary>로봇이 고장 나면 출차가 지연됩니까?</summary><p>같은 셀의 다른 로봇이 작업을 이어받습니다. 운영 관리 화면의 고장 시험에서 로봇 정지 대수와 시간에 따른 출차 영향을 미리 계산할 수 있습니다.</p></details>
+      <details><summary>배송 기사는 무엇을 새로 익혀야 합니까?</summary><p>기사 앱이 도크, 출차 시각, 배송 순서, 카세트 칸을 순서대로 안내합니다. 컨베이어에서 담당 물품을 선별하고 정렬하던 작업은 없어집니다.</p></details>
+      <details><summary>제시된 수치의 근거는 무엇입니까?</summary><p>도입 전 수치는 택배 기사 설문(2025)이며, READY BOX 수치는 기사 120명 · 일 25,000건 규모 가상 터미널의 모의 운영 결과입니다. 현장 실증 전 단계의 수치입니다.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- 마무리 -->
+<section class="cta">
+  <img src="/landing/img/hero_cells.webp" alt="" loading="lazy" decoding="async">
+  <div class="wrap rv">
+    <h2>상차 자동화, <br>READY BOX와 함께 시작하십시오.</h2>
+    <p>운영 관리, 배송 기사 앱, 3D 시뮬레이션을 지금 직접 사용해 보실 수 있습니다.</p>
+    <div class="ctas">
+      <a class="btn pri" href="/ops/login.html">운영 관리 로그인</a>
+      <a class="btn line" href="/driver/" target="_blank" rel="noopener">배송 기사 앱</a>
+      <a class="btn line" href="/twin/">3D 시뮬레이션</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="#top"><img src="/brand/logo-white.png" width="565" height="160" alt="READY BOX"></a>
+        <div>택배 서브터미널 상차 자동화 솔루션</div>
+      </div>
+      <div><h5>서비스</h5><ul><li><a href="#why">도입 배경</a></li><li><a href="#how">작동 방식</a></li><li><a href="#case">도입 효과</a></li><li><a href="#plan">도입 방식</a></li><li><a href="#faq">자주 묻는 질문</a></li></ul></div>
+      <div><h5>바로가기</h5><ul><li><a href="/twin/">3D 시뮬레이션</a></li><li><a href="/driver/" target="_blank" rel="noopener">배송 기사 앱</a></li><li><a href="/ops/login.html">운영 관리 로그인</a></li></ul></div>
+    </div>
+    <div class="fine">
+      <span>© READY BOX</span>
+      <span>수치 출처: 택배 기사 설문(2025), READY BOX 모의 운영 결과 · 지도 © Kakao, OpenStreetMap contributors</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/landing/landing.js"></script>
+</body>
+</html>

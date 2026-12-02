@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>READY BOX · 발표 시연 진행</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="icon" type="image/png" href="/brand/favicon.png">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="/brand/logo-white.png" width="565" height="160" alt="READY BOX"> <small>발표 시연 진행 · 발표자 화면</small></div>
+  <div class="timer" aria-live="off"><span id="tNow">장면 0:00</span><b id="tAll">0:00</b><span id="tGoal">/ 목표 7:00</span></div>
+  <button class="btn" id="tReset" title="시간 다시 재기">시간 초기화</button>
+  <button class="btn pri" id="openStage" title="발표 화면(무대 창)을 열어 프로젝터 쪽으로 옮김">발표 화면 열기</button>
+</header>
+
+<main class="wrap">
+  <!-- 왼쪽: 시연 순서 -->
+  <nav class="card" aria-label="시연 순서">
+    <h2>시연 순서 <kbd>←</kbd> <kbd>→</kbd></h2>
+    <ol class="steps" id="steps"></ol>
+    <div class="total"><span>합계</span><span id="sumTime"></span></div>
+  </nav>
+
+  <!-- 가운데: 지금 장면 -->
+  <section class="card" id="scene" aria-live="polite"></section>
+
+  <!-- 오른쪽: 휴대폰 · 사전 점검 · 준비물 -->
+  <aside class="side">
+    <div class="card" id="phone"></div>
+    <div class="card">
+      <h2>사전 점검 <button class="linkbtn" id="runChecks" style="float:right;border:0;background:none;color:var(--blue);font-weight:800;font-size:12.5px">다시 점검</button></h2>
+      <ul class="checks" id="checks"></ul>
+    </div>
+    <div class="card">
+      <h2>발표 전 준비물</h2>
+      <ul class="prep" id="prep"></ul>
+    </div>
+  </aside>
+</main>
+
+<script src="../ops/config.js"></script>
+<script src="../ops/qr.js"></script>
+<script src="steps.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레디박스 가상 터미널</title>
+<style>
+:root {
+  --bg: #f4f6f9; --panel: #ffffff; --ink: #1c2230; --muted: #626b7e; --line: #dde1e8;
+  --site: #eceff4; --yard: #e3e7ee; --rail: #9aa3b2; --truck: #ffffff; --edge: #8a94a6;
+  --trunk: #5677ad; --load: #e39a2d; --wait: #d14343; --hand: #2a9a68; --pile: #ef8a23;
+  --accent: #2563eb; --cur: #d9822b; --rb17: #2a9a68; --rb25: #0f7c91;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1117; --panel: #161a22; --ink: #e7eaf0; --muted: #9aa3b4; --line: #2a303c;
+    --site: #1a1f28; --yard: #20262f; --rail: #5f6879; --truck: #262c37; --edge: #6d7689;
+    --trunk: #7c9bd0; --load: #f0a83c; --wait: #ef6262; --hand: #3fbf86; --pile: #f59a3a;
+    --accent: #6b9bff; --cur: #f0a050; --rb17: #3fbf86; --rb25: #3bb7cf;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1117; --panel: #161a22; --ink: #e7eaf0; --muted: #9aa3b4; --line: #2a303c;
+  --site: #1a1f28; --yard: #20262f; --rail: #5f6879; --truck: #262c37; --edge: #6d7689;
+  --trunk: #7c9bd0; --load: #f0a83c; --wait: #ef6262; --hand: #3fbf86; --pile: #f59a3a;
+  --accent: #6b9bff; --cur: #f0a050; --rb17: #3fbf86; --rb25: #3bb7cf;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 14px/1.5 "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
+.wrap { max-width: 1440px; margin: 0 auto; padding: 16px; }
+header h1 { font-size: 20px; margin: 0 0 2px; }
+header p { margin: 0; color: var(--muted); font-size: 13px; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 14px 0 12px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); }
+.seg button { border: 0; background: none; color: var(--ink); padding: 7px 12px; font: inherit; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px;
+  padding: 7px 14px; font: inherit; cursor: pointer; min-width: 72px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+select { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px; padding: 6px 8px; font: inherit; }
+.clock { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 84px; }
+.slider { flex: 1 1 260px; display: flex; align-items: center; gap: 8px; }
+.slider input { width: 100%; accent-color: var(--accent); }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; }
+@media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.map { position: relative; padding: 8px; }
+canvas { display: block; width: 100%; }
+#map { cursor: pointer; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: 12px; margin: 8px 4px 0; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
+.side h2 { font-size: 13px; color: var(--muted); font-weight: 600; margin: 0 0 6px; }
+.side section + section { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; font-variant-numeric: tabular-nums; }
+.kv b { font-weight: 650; text-align: right; }
+.kv .sub { color: var(--muted); }
+.hint { color: var(--muted); font-size: 12px; }
+.below { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+@media (max-width: 960px) { .below { grid-template-columns: 1fr; } }
+.below h2 { font-size: 15px; margin: 0 0 8px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; }
+th, td { padding: 6px 6px; border-bottom: 1px solid var(--line); text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+thead th { color: var(--muted); font-weight: 600; }
+td.good { color: var(--hand); font-weight: 600; }
+.notes { margin-top: 14px; color: var(--muted); font-size: 12.5px; }
+.notes ul { margin: 6px 0 0; padding-left: 18px; }
+.tag { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 4px; border: 1px solid var(--line); margin-right: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>레디박스 가상 서브터미널</h1>
+    <p>CJ대한통운 강서 B터미널 보도 사양(1,200평 · 기사 120여 명 · 하루 25,000건)으로 만든 모의실험이에요. 실측 화면이 아니에요.</p>
+  </header>
+
+  <div class="bar">
+    <div class="seg" id="modes" role="group" aria-label="인수 방식">
+      <button data-mode="cur" aria-pressed="true">현행 (기사가 직접 실음)</button>
+      <button data-mode="17" aria-pressed="false">레디박스 · 담는 자리 17</button>
+      <button data-mode="25" aria-pressed="false">레디박스 · 담는 자리 25</button>
+    </div>
+    <button class="btn primary" id="play">재생</button>
+    <label class="hint">속도
+      <select id="speed">
+        <option value="5">1초에 5분</option>
+        <option value="15" selected>1초에 15분</option>
+        <option value="30">1초에 30분</option>
+        <option value="60">1초에 60분</option>
+      </select>
+    </label>
+    <div class="clock" id="clock">06:30</div>
+    <div class="slider"><input type="range" id="time" min="-30" max="840" step="1" value="-30" aria-label="시각"></div>
+  </div>
+
+  <div class="grid">
+    <div class="card map">
+      <canvas id="map" aria-label="터미널 배치도"></canvas>
+      <div class="legend" id="legend"></div>
+    </div>
+    <aside class="card side">
+      <section>
+        <h2>간선과 분류</h2>
+        <div class="kv">
+          <span>도착한 간선차</span><b id="s-trunk">-</b>
+          <span class="sub">도크에서 내리는 중 · 기다리는 중</span><b class="sub" id="s-dock">-</b>
+          <span>하차한 상자</span><b id="s-rel">-</b>
+          <span>분류한 상자</span><b id="s-sort">-</b>
+        </div>
+      </section>
+      <section>
+        <h2>기사 120명</h2>
+        <div class="kv">
+          <span>터미널에 있어요</span><b id="s-at">-</b>
+          <span class="sub" id="s-at2-label">그중 상자를 기다려요</span><b class="sub" id="s-wait">-</b>
+          <span>배송 중이에요</span><b id="s-out">-</b>
+          <span>1회전 출차</span><b id="s-d1">-</b>
+          <span>2회전 출차</span><b id="s-d2">-</b>
+          <span>배송을 마쳤어요</span><b id="s-done">-</b>
+        </div>
+      </section>
+      <section id="rb-section">
+        <h2>미리 담기</h2>
+        <div class="kv">
+          <span>컨테이너에 담은 상자</span><b id="s-fill">-</b>
+          <span class="sub">분류 끝나고 담기를 기다려요</span><b class="sub" id="s-fillq">-</b>
+          <span>준비된 컨테이너</span><b id="s-ready">-</b>
+        </div>
+      </section>
+      <section>
+        <h2 id="d-title">기사 정보</h2>
+        <div class="kv" id="d-info"><span class="hint">배치도에서 차량 자리를 눌러 보세요.</span></div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="below">
+    <div class="card">
+      <h2>터미널에 있는 기사 수</h2>
+      <canvas id="chart" aria-label="시각별 터미널에 있는 기사 수"></canvas>
+      <div class="legend" id="chart-legend"></div>
+    </div>
+    <div class="card">
+      <h2>하루 결과 비교 (씨앗 0, 기사 평균)</h2>
+      <table id="summary"><thead></thead><tbody></tbody></table>
+      <p class="hint">초록 숫자는 현행보다 나은 값이에요. 씨앗 하나로 돌린 값이라 30개 씨앗 평균과는 조금 달라요.</p>
+    </div>
+  </div>
+
+  <div class="notes card">
+    <b>값의 근거</b>
+    <ul id="notes"></ul>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const D = window.TERMINAL_DATA;
+  if (!D) { document.body.innerHTML = '<p style="padding:24px">data.js를 찾지 못했어요. sim/export_viz.py를 먼저 실행해 주세요.</p>'; return; }
+  const P = D.params, ND = P.drivers, N = D.parcels.driver.length;
+  const T1W = P.trip1_waves;
+  const T_MIN = -30, T_MAX = 840;
+
+  // ---------- 시각
+  const clock = (m) => { const x = Math.round(420 + m); const h = Math.floor(x / 60), mm = ((x % 60) + 60) % 60; return String(h).padStart(2, '0') + ':' + String(mm).padStart(2, '0'); };
+  const fmt = (n) => n.toLocaleString('ko-KR');
+
+  // ---------- 정렬된 배열과 개수 세기
+  const upper = (a, t) => { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] <= t) lo = m + 1; else hi = m; } return lo; };
+  const byNum = (a, b) => a - b;
+  const pc = D.parcels;
+  const trip = pc.wave.map(w => (w < T1W ? 0 : 1));
+  function group(values) {           // [기사][회전] → 정렬된 시각
+    const g = Array.from({ length: ND }, () => [[], []]);
+    for (let i = 0; i < N; i++) g[pc.driver[i]][trip[i]].push(values[i]);
+    g.forEach(x => { x[0].sort(byNum); x[1].sort(byNum); });
+    return g;
+  }
+  const sortedG = group(pc.sorted), loadedG = group(pc.loaded);
+  const relAll = [...pc.release].sort(byNum), sortAll = [...pc.sorted].sort(byNum);
+  const filledG = {}, fillAll = {};
+  for (const k of Object.keys(D.readybox)) { filledG[k] = group(D.readybox[k].filled); fillAll[k] = [...D.readybox[k].filled].sort(byNum); }
+
+  const MODES = {
+    cur: { label: '현행', rows: D.current.drivers, sum: D.current.summary, color: 'cur' },
+    17: { label: '레디박스 17자리', rows: D.readybox['17'].drivers, sum: D.readybox['17'].summary, color: 'rb17' },
+    25: { label: '레디박스 25자리', rows: D.readybox['25'].drivers, sum: D.readybox['25'].summary, color: 'rb25' },
+  };
+
+  const ORDER = ['cur', '17', '25'];          // 숫자 이름 열쇠가 먼저 정렬되지 않도록 순서를 따로 둠
+  const entries = () => ORDER.map(k => [k, MODES[k]]);
+
+  function phase(R, d, t) {
+    if (t < R.arrive[d]) return 'before';
+    if (t < R.dep1[d]) return 'term1';
+    if (t < R.back[d]) return 'out1';
+    if (t < R.dep2[d]) return 'term2';
+    if (t < R.end[d]) return 'out2';
+    return 'done';
+  }
+  const pile = (d, k, t) => upper(sortedG[d][k], t) - upper(loadedG[d][k], t);
+
+  // ---------- 배치 (단위 m, 배치는 가정)
+  const SITE = { w: 112, h: 58 };
+  const DOCK_Y = [12, 26, 40];
+  const LINE_Y = [10, 27, 44];
+  const RAIL_X0 = 37, RAIL_X1 = 92, BAY_X0 = 40, BAY_W = 2.5, TRUCK_L = 5.2, GAP = 0.9;
+  function bay(d) {
+    const L = Math.floor(d / 40), w = d % 40, side = w < 20 ? 0 : 1, i = w % 20;
+    const x = BAY_X0 + i * BAY_W, y0 = LINE_Y[L];
+    return { x, side, y: side === 0 ? y0 - GAP - TRUCK_L : y0 + GAP, line: L, i };
+  }
+
+  // ---------- 상태
+  let mode = 'cur', t = T_MIN, playing = false, selected = null, last = null;
+  const $ = (id) => document.getElementById(id);
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue('--' + v).trim();
+
+  // ---------- 배치도 그리기
+  const map = $('map'), mctx = map.getContext('2d');
+  let scale = 10;
+  function sizeCanvas(c, ratio) {
+    const w = c.clientWidth || c.parentElement.clientWidth, dpr = window.devicePixelRatio || 1;
+    c.style.height = Math.round(w * ratio) + 'px';
+    c.width = Math.round(w * dpr); c.height = Math.round(w * ratio * dpr);
+    return { w, dpr };
+  }
+  function resizeMap() { const { w, dpr } = sizeCanvas(map, SITE.h / SITE.w); scale = w / SITE.w; mctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); }
+
+  function rect(x, y, w, h, fill, stroke, lw = 0.12, dash) {
+    mctx.beginPath(); mctx.rect(x, y, w, h);
+    if (fill) { mctx.fillStyle = fill; mctx.fill(); }
+    if (stroke) { mctx.setLineDash(dash || []); mctx.lineWidth = lw; mctx.strokeStyle = stroke; mctx.stroke(); mctx.setLineDash([]); }
+  }
+  function text(s, x, y, size = 1.3, color = css('muted'), align = 'left', weight = 500) {
+    mctx.font = `${weight} ${size}px Pretendard, "Malgun Gothic", sans-serif`;
+    mctx.fillStyle = color; mctx.textAlign = align; mctx.textBaseline = 'middle'; mctx.fillText(s, x, y);
+  }
+  function alpha(hex, a) { // #rrggbb → rgba
+    const h = hex.replace('#', ''); const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+  }
+
+  function drawMap() {
+    const C = { site: css('site'), yard: css('yard'), rail: css('rail'), truck: css('truck'), edge: css('edge'), trunk: css('trunk'),
+      load: css('load'), wait: css('wait'), hand: css('hand'), pile: css('pile'), ink: css('ink'), muted: css('muted'), accent: css('accent'), line: css('line') };
+    mctx.clearRect(0, 0, SITE.w, SITE.h);
+    rect(0, 0, SITE.w, SITE.h, C.site, C.line, 0.15);
+    rect(0, 0, 24, SITE.h, C.yard);
+    text('간선 마당', 1, 1.8, 1.4, C.muted, 'left', 600);
+    text('입구', 1, SITE.h - 1.6, 1.3);
+    text('부지 약 3,967㎡ · 배치는 가정', SITE.w - 1, SITE.h - 1.6, 1.2, C.muted, 'right');
+
+    // 도크와 투입 컨베이어
+    const tr = D.trunks, nT = tr.wave.length;
+    const docked = [null, null, null], queue = [];
+    for (let k = 0; k < nT; k++) {
+      if (t >= tr.arrive[k] && t < tr.start[k]) queue.push(k);
+      else if (t >= tr.start[k] && t < tr.end[k]) docked[tr.dock[k]] = k;
+    }
+    DOCK_Y.forEach((y, j) => {
+      rect(22, y - 1.6, 1.2, 3.2, C.edge);
+      text(`도크 ${j + 1}`, 23.6, y - 2.6, 1.15);
+      // 투입 컨베이어
+      mctx.beginPath(); mctx.moveTo(23.2, y); mctx.lineTo(30, 26); mctx.lineWidth = 1.0; mctx.strokeStyle = C.rail; mctx.stroke();
+      const k = docked[j];
+      if (k !== null) {
+        const frac = 1 - (t - tr.start[k]) / (tr.end[k] - tr.start[k]);
+        rect(8.5, y - 1.25, 13.2, 2.5, alpha(C.trunk, 0.25), C.trunk, 0.18);
+        rect(8.5 + 13.2 * (1 - frac), y - 1.25, 13.2 * frac, 2.5, C.trunk);
+        text(`${tr.wave[k] + 1}차 · ${fmt(Math.round(tr.count[k] * frac))}개`, 15.1, y + 2.4, 1.15, C.ink, 'center');
+        // 흘러가는 상자
+        for (let s = 0; s < 5; s++) {
+          const f = ((t * 0.9 + s / 5) % 1 + 1) % 1, x = 23.2 + (30 - 23.2) * f, yy = y + (26 - y) * f;
+          rect(x - 0.35, yy - 0.35, 0.7, 0.7, C.load);
+        }
+      }
+    });
+    queue.slice(0, 3).forEach((k, q) => {
+      const y = 48 + q * 3.2;
+      rect(2, y - 1.1, 12, 2.2, alpha(C.trunk, 0.55), C.trunk, 0.15);
+      text(`${tr.wave[k] + 1}차 대기`, 8, y, 1.05, C.ink, 'center');
+    });
+    if (queue.length > 3) text(`외 ${queue.length - 3}대`, 15, 54.4, 1.15);
+
+    // 휠소터
+    rect(30, 17, 7, 18, alpha(C.accent, 0.12), C.accent, 0.2);
+    text('휠소터', 33.5, 24.5, 1.35, C.ink, 'center', 650);
+    text('8,000개/시', 33.5, 26.6, 1.1, C.muted, 'center');
+    const sorting = upper(sortAll, t) < N && upper(relAll, t) > upper(sortAll, t - 1);
+
+    // 레일과 차량 자리
+    const R = MODES[mode].rows, rb = mode !== 'cur';
+    LINE_Y.forEach((y, L) => {
+      rect(RAIL_X0, y - 0.8, RAIL_X1 - RAIL_X0, 1.6, alpha(C.rail, 0.55));
+      mctx.beginPath(); mctx.moveTo(37, Math.min(Math.max(y, 17.5), 34.5)); mctx.lineTo(RAIL_X0, y); mctx.lineWidth = 1.2; mctx.strokeStyle = C.rail; mctx.stroke();
+      text(`${L + 1}번 줄`, RAIL_X1 + 0.6, y, 1.2, C.muted);
+      if (sorting) {
+        for (let s = 0; s < 10; s++) {
+          const f = ((t * 0.35 + s / 10) % 1 + 1) % 1;
+          rect(RAIL_X0 + (RAIL_X1 - RAIL_X0) * f - 0.25, y - 0.25, 0.5, 0.5, alpha(C.load, 0.8));
+        }
+      }
+    });
+
+    let waitN = 0;
+    for (let d = 0; d < ND; d++) {
+      const b = bay(d), ph = phase(R, d, t), at = ph === 'term1' || ph === 'term2';
+      const k = t < R.dep1[d] ? 0 : 1;
+      const tripN = k === 0 ? R.n1[d] : R.n2[d];
+      const railY = b.side === 0 ? LINE_Y[b.line] - 0.8 : LINE_Y[b.line];
+      if (!rb) {
+        const p = pile(d, 0, t) + pile(d, 1, t);
+        if (p > 0) rect(b.x + 0.15, railY, BAY_W - 0.3, 0.8, alpha(C.pile, Math.min(1, 0.2 + p / 50)));
+      }
+      if (at) {
+        let col;
+        if (rb) col = C.hand;
+        else { const ready = pile(d, k, t) > 0; col = ready ? C.load : C.wait; if (!ready) waitN++; }
+        rect(b.x + 0.15, b.y, BAY_W - 0.3, TRUCK_L, alpha(col, 0.22), col, 0.18);
+        const done = rb ? 1 : (upper(loadedG[d][k], t) / Math.max(1, tripN));
+        const hgt = TRUCK_L * done;
+        if (b.side === 0) rect(b.x + 0.15, b.y + TRUCK_L - hgt, BAY_W - 0.3, hgt, col);
+        else rect(b.x + 0.15, b.y, BAY_W - 0.3, hgt, col);
+      } else {
+        rect(b.x + 0.15, b.y, BAY_W - 0.3, TRUCK_L, null, alpha(C.edge, ph === 'out1' || ph === 'out2' ? 0.75 : 0.35), 0.1, [0.4, 0.3]);
+      }
+      if (rb) {   // 컨테이너 채움
+        const kk = t < R.dep1[d] ? 0 : (t < R.dep2[d] ? 1 : -1);
+        if (kk >= 0) {
+          const n = kk === 0 ? R.n1[d] : R.n2[d], f = upper(filledG[mode][d][kk], t) / Math.max(1, n);
+          if (f > 0) {
+            rect(b.x + 0.35, railY + 0.05, (BAY_W - 0.7) * f, 0.7, f >= 1 ? C.hand : alpha(C.hand, 0.55));
+          }
+        }
+      }
+      if (selected === d) rect(b.x - 0.05, b.y - 0.2, BAY_W + 0.1, TRUCK_L + 0.4, null, C.accent, 0.35);
+    }
+
+    // 담는 자리
+    if (rb) {
+      const n = Number(mode);
+      rect(94, 2, 16, 52, alpha(C.hand, 0.06), alpha(C.hand, 0.6), 0.15, [0.5, 0.4]);
+      text(`담는 자리 ${n}`, 102, 4.2, 1.35, C.ink, 'center', 650);
+      text('위치는 가정', 102, 6.2, 1.1, C.muted, 'center');
+      const filledNow = upper(fillAll[mode], t), active = filledNow > 0 && filledNow < N && upper(fillAll[mode], t) > upper(fillAll[mode], t - 1);
+      for (let s = 0; s < n; s++) {
+        const c = s % 4, r = Math.floor(s / 4);
+        rect(95.4 + c * 3.6, 8.5 + r * 3.3, 2.6, 2.4, active ? C.hand : alpha(C.hand, 0.18), C.hand, 0.1);
+      }
+    }
+    return waitN;
+  }
+
+  // ---------- 오른쪽 숫자
+  function updatePanel(waitN) {
+    const R = MODES[mode].rows, rb = mode !== 'cur', tr = D.trunks;
+    let arrived = 0, dock = 0, q = 0;
+    for (let k = 0; k < tr.wave.length; k++) { if (t >= tr.arrive[k]) arrived++; if (t >= tr.start[k] && t < tr.end[k]) dock++; else if (t >= tr.arrive[k] && t < tr.start[k]) q++; }
+    $('s-trunk').textContent = `${arrived} / ${tr.wave.length}대`;
+    $('s-dock').textContent = `${dock}대 · ${q}대`;
+    $('s-rel').textContent = `${fmt(upper(relAll, t))} / ${fmt(N)}`;
+    $('s-sort').textContent = fmt(upper(sortAll, t));
+    let at = 0, out = 0, d1 = 0, d2 = 0, done = 0;
+    for (let d = 0; d < ND; d++) {
+      const ph = phase(R, d, t);
+      if (ph === 'term1' || ph === 'term2') at++;
+      if (ph === 'out1' || ph === 'out2') out++;
+      if (t >= R.dep1[d]) d1++; if (t >= R.dep2[d]) d2++; if (ph === 'done') done++;
+    }
+    $('s-at').textContent = `${at}명`;
+    $('s-wait').textContent = rb ? '-' : `${waitN}명`;
+    $('s-at2-label').textContent = rb ? '레디박스는 넘겨받기만 해요' : '그중 상자를 기다려요';
+    $('s-out').textContent = `${out}명`; $('s-d1').textContent = `${d1}명`; $('s-d2').textContent = `${d2}명`; $('s-done').textContent = `${done}명`;
+    $('rb-section').style.display = rb ? '' : 'none';
+    if (rb) {
+      const f = upper(fillAll[mode], t);
+      $('s-fill').textContent = `${fmt(f)} / ${fmt(N)}`;
+      $('s-fillq').textContent = fmt(Math.max(0, upper(sortAll, t) - f));
+      let ready = 0;
+      for (let d = 0; d < ND; d++) for (const kk of [0, 1]) { const n = kk ? R.n2[d] : R.n1[d]; if (n && upper(filledG[mode][d][kk], t) >= n) ready++; }
+      $('s-ready').textContent = `${ready} / ${ND * 2}개`;
+    }
+    $('clock').textContent = clock(t);
+    $('time').value = Math.round(t);
+    updateDriver();
+  }
+
+  function updateDriver() {
+    if (selected === null) return;
+    const d = selected, R = MODES[mode].rows, b = bay(d), rb = mode !== 'cur';
+    $('d-title').textContent = `기사 ${d + 1} · ${b.line + 1}번 줄 ${b.side === 0 ? '위' : '아래'} ${b.i + 1}번 자리`;
+    const labels = { before: '아직 안 왔어요', term1: '터미널 (1회전)', out1: '배송 중 (1회전)', term2: '터미널 (2회전)', out2: '배송 중 (2회전)', done: '배송을 마쳤어요' };
+    const ph = phase(R, d, t);
+    const rows = [
+      ['지금', labels[ph]],
+      ['물량', `${R.n1[d] + R.n2[d]}개 (1회전 ${R.n1[d]} · 2회전 ${R.n2[d]})`],
+      ['터미널 도착', clock(R.arrive[d])],
+      ['1회전 출차', clock(R.dep1[d])],
+      ['복귀', clock(R.back[d])],
+      ['2회전 출차', clock(R.dep2[d])],
+      ['배송 종료', clock(R.end[d])],
+      ['터미널에서 쓴 시간', `${Math.round(R.at_terminal[d])}분`],
+    ];
+    if (!rb && (ph === 'term1' || ph === 'term2')) rows.splice(1, 0, ['레일에 쌓인 내 상자', `${pile(d, ph === 'term1' ? 0 : 1, t)}개`]);
+    $('d-info').innerHTML = rows.map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('');
+  }
+
+  // ---------- 그래프
+  const chart = $('chart'), cctx = chart.getContext('2d');
+  const STEP = 2, series = {};
+  for (const [k, M] of entries()) {
+    const arr = [];
+    for (let x = T_MIN; x <= T_MAX; x += STEP) { let c = 0; for (let d = 0; d < ND; d++) { const ph = phase(M.rows, d, x); if (ph === 'term1' || ph === 'term2') c++; } arr.push(c); }
+    series[k] = arr;
+  }
+  function drawChart() {
+    const { w, dpr } = sizeCanvas(chart, 0.42); const h = w * 0.42;
+    cctx.setTransform(dpr, 0, 0, dpr, 0, 0); cctx.clearRect(0, 0, w, h);
+    const L = 34, Rm = 10, Tm = 8, B = 22, pw = w - L - Rm, ph = h - Tm - B;
+    const X = (m) => L + (m - T_MIN) / (T_MAX - T_MIN) * pw, Y = (v) => Tm + ph * (1 - v / ND);
+    cctx.font = '11px Pretendard, "Malgun Gothic", sans-serif'; cctx.fillStyle = css('muted'); cctx.strokeStyle = css('line'); cctx.lineWidth = 1;
+    for (const v of [0, 40, 80, 120]) { cctx.beginPath(); cctx.moveTo(L, Y(v)); cctx.lineTo(L + pw, Y(v)); cctx.stroke(); cctx.textAlign = 'right'; cctx.textBaseline = 'middle'; cctx.fillText(v, L - 6, Y(v)); }
+    cctx.textAlign = 'center'; cctx.textBaseline = 'top';
+    for (let m = 0; m <= T_MAX; m += 120) cctx.fillText(clock(m), X(m), Tm + ph + 6);
+    const order = ORDER.filter(k => k !== mode).concat([mode]);
+    for (const k of order) {
+      cctx.beginPath(); series[k].forEach((v, i) => { const x = X(T_MIN + i * STEP), y = Y(v); i ? cctx.lineTo(x, y) : cctx.moveTo(x, y); });
+      cctx.strokeStyle = css(MODES[k].color); cctx.lineWidth = k === mode ? 2.4 : 1.3; cctx.globalAlpha = k === mode ? 1 : 0.55; cctx.stroke(); cctx.globalAlpha = 1;
+    }
+    cctx.beginPath(); cctx.moveTo(X(t), Tm); cctx.lineTo(X(t), Tm + ph); cctx.strokeStyle = css('ink'); cctx.lineWidth = 1; cctx.setLineDash([3, 3]); cctx.stroke(); cctx.setLineDash([]);
+  }
+
+  // ---------- 비교 표
+  function buildSummary() {
+    const keys = [['터미널에서 쓴 시간(분)', 'min', true], ['터미널 시간 상위 10%(분)', 'min', true], ['1회전 출차', 'clock', true], ['2회전 출차', 'clock', true], ['배송 종료', 'clock', true], ['배송 종료(가장 늦은 기사)', 'clock', true]];
+    const names = { '터미널에서 쓴 시간(분)': '터미널에서 쓴 시간', '터미널 시간 상위 10%(분)': '터미널 시간 상위 10%', '배송 종료(가장 늦은 기사)': '가장 늦은 기사 종료' };
+    $('summary').querySelector('thead').innerHTML = '<tr><th></th>' + entries().map(([, M]) => `<th>${M.label}</th>`).join('') + '</tr>';
+    $('summary').querySelector('tbody').innerHTML = keys.map(([k, kind, lower]) => {
+      const base = MODES.cur.sum[k];
+      return `<tr><td>${names[k] || k}</td>` + entries().map(([mk, M]) => {
+        const v = M.sum[k], better = mk !== 'cur' && (lower ? v < base - 0.5 : v > base + 0.5);
+        const s = kind === 'min' ? `${Math.round(v)}분` : clock(v);
+        return `<td class="${better ? 'good' : ''}">${s}</td>`;
+      }).join('') + '</tr>';
+    }).join('');
+  }
+
+  // ---------- 근거 목록
+  function buildNotes() {
+    const pick = ['parcels_per_day', 'drivers', 'parcels_per_trunk', 'sorter_per_hour', 'docks', 'wave_gap_min', 'handle_sec_per_box', 'deliver_min_per_box', 'fill_per_station_hour', 'plan_min', 'handover_min'];
+    const names = { parcels_per_day: '하루 물량', drivers: '기사 수', parcels_per_trunk: '간선 한 대 상자 수', sorter_per_hour: '휠소터 능력(개/시)', docks: '하차 도크', wave_gap_min: '차수 간격(분)',
+      handle_sec_per_box: '상자 하나 취급(초)', deliver_min_per_box: '배송 상자당(분)', fill_per_station_hour: '담는 자리 하나 시간당 개수', plan_min: '배치 계산(분)', handover_min: '컨테이너 인계(분)' };
+    const byName = Object.fromEntries(D.spec.map(s => [s.name, s]));
+    $('notes').innerHTML = pick.map(k => { const s = byName[k]; return `<li><span class="tag">${s.grade}</span>${names[k]}: <b>${fmt(s.v)}</b> — ${s.note}</li>`; }).join('')
+      + '<li><span class="tag">가정</span>건물 안 배치(도크 위치, 3줄 양면 접안, 담는 자리 위치)는 공개 자료가 없어 그린 그림이에요.</li>'
+      + '<li><span class="tag">한계</span>간선 지연, 오분류, 결근은 넣지 않았어요. 기사는 레디박스 컨테이너가 준비되는 시각에 맞춰 온다고 봤어요.</li>';
+  }
+
+  // ---------- 범례
+  function buildLegend() {
+    const items = mode === 'cur'
+      ? [['load', '싣는 중 (채운 만큼 진하게)'], ['wait', '터미널에서 상자를 기다림'], ['pile', '레일에 쌓인 내 상자'], ['trunk', '간선차 (남은 상자)']]
+      : [['hand', '컨테이너 인계'], ['hand', '레일 옆 막대: 컨테이너 채움'], ['trunk', '간선차 (남은 상자)']];
+    $('legend').innerHTML = items.map(([c, s]) => `<span><i style="background:var(--${c})"></i>${s}</span>`).join('') + '<span><i style="border:1px dashed var(--edge)"></i>비어 있음 (배송 중·출근 전)</span>';
+    $('chart-legend').innerHTML = entries().map(([k, M]) => `<span><i style="background:var(--${M.color})"></i>${M.label}</span>`).join('');
+  }
+
+  // ---------- 그리기와 재생
+  function render() { const w = drawMap(); updatePanel(w); drawChart(); }
+  function tick(ts) {
+    if (!playing) return;
+    if (last !== null) { t += (ts - last) / 1000 * Number($('speed').value); if (t >= T_MAX) { t = T_MAX; setPlaying(false); } }
+    last = ts; render(); if (playing) requestAnimationFrame(tick);
+  }
+  function setPlaying(v) { playing = v; last = null; $('play').textContent = v ? '멈춤' : '재생'; if (v) { if (t >= T_MAX) t = T_MIN; requestAnimationFrame(tick); } }
+
+  $('play').addEventListener('click', () => setPlaying(!playing));
+  $('time').addEventListener('input', (e) => { t = Number(e.target.value); render(); });
+  document.querySelectorAll('#modes button').forEach(b => b.addEventListener('click', () => {
+    mode = b.dataset.mode; document.querySelectorAll('#modes button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); buildLegend(); render();
+  }));
+  map.addEventListener('click', (e) => {
+    const r = map.getBoundingClientRect(), x = (e.clientX - r.left) / scale, y = (e.clientY - r.top) / scale;
+    let hit = null;
+    for (let d = 0; d < ND; d++) { const b = bay(d); if (x >= b.x && x <= b.x + BAY_W && y >= b.y - 1 && y <= b.y + TRUCK_L + 1) { hit = d; break; } }
+    selected = hit; if (hit === null) { $('d-title').textContent = '기사 정보'; $('d-info').innerHTML = '<span class="hint">배치도에서 차량 자리를 눌러 보세요.</span>'; }
+    render();
+  });
+  document.addEventListener('keydown', (e) => { if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); setPlaying(!playing); } });
+  window.addEventListener('resize', () => { resizeMap(); render(); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+
+  window.__terminal = { setTime: (m) => { t = m; render(); }, setMode: (m) => document.querySelector(`#modes button[data-mode="${m}"]`).click(), select: (d) => { selected = d; render(); }, state: () => ({ t, mode, selected }) };
+  resizeMap(); buildLegend(); buildSummary(); buildNotes(); render();
+})();
+</script>
+</body>
+</html>

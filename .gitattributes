@@ -1,0 +1,8 @@
+# 줄 끝은 어디서 받든 LF (CRLF 가 섞이면 셸 · 파이썬 스크립트가 리눅스에서 깨짐)
+* text=auto eol=lf
+*.bat text eol=crlf
+
+*.png binary
+*.jpg binary
+*.webp binary
+*.mp4 binary

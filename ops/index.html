@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레디박스 · 운영 관리</title>
+<link rel="icon" type="image/png" href="/brand/favicon.png">
+<link rel="stylesheet" href="ops.css">
+</head>
+<body>
+<!-- 왼쪽 메뉴 -->
+<aside class="side">
+  <div class="brand">
+    <img class="logo-full" src="/brand/logo-white.png" width="565" height="160" alt="READY BOX">
+    <img class="logo-mark" src="/brand/mark-white.png" width="256" height="256" alt="READY BOX">
+  </div>
+  <nav id="nav">
+    <button data-view="dash"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/></svg>대시보드</button>
+    <button data-view="cells"><svg viewBox="0 0 24 24"><path d="M3 5h4v4H3zM10 5h4v4h-4zM17 5h4v4h-4zM3 15h4v4H3zM10 15h4v4h-4zM17 15h4v4h-4zM3 11.5h18v1H3z"/></svg>셀 · 로봇</button>
+    <button data-view="drivers"><svg viewBox="0 0 24 24"><path d="M2 7h12v9H2zM14 10h4l3 3v3h-7zM6 18.5a1.5 1.5 0 1 0 0-.01M17 18.5a1.5 1.5 0 1 0 0-.01"/></svg>기사 · 출고</button>
+    <button data-view="map"><svg viewBox="0 0 24 24"><path d="M12 2a6 6 0 0 0-6 6c0 4.5 6 12 6 12s6-7.5 6-12a6 6 0 0 0-6-6zm0 8.5A2.5 2.5 0 1 1 12 5.5a2.5 2.5 0 0 1 0 5z"/></svg>배송 경로</button>
+    <button data-view="trunks"><svg viewBox="0 0 24 24"><path d="M3 6h18v3H3zM5 9h2v10H5zM17 9h2v10h-2zM9 12h6v7H9z"/></svg>간선 · 하차</button>
+    <button data-view="cctv"><svg viewBox="0 0 24 24"><path d="M3 7h13v10H3zM16 10.5 21 8v8l-5-2.5z"/></svg>현장 CCTV</button>
+    <button data-view="issues"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20zM11 9h2v6h-2zM11 16h2v2h-2z"/></svg>이슈 관리<span class="badge" id="navBadge"></span></button>
+    <button data-view="report"><svg viewBox="0 0 24 24"><path d="M4 20V10h3v10zM10.5 20V4h3v16zM17 20v-7h3v7z"/></svg>리포트</button>
+  </nav>
+  <div class="site">
+    <div class="site-name">레디박스 1센터</div>
+    <div class="site-sub">셀 20 · 격자 로봇 80<br>기사 120</div>
+  </div>
+</aside>
+
+<div class="app">
+  <!-- 머리줄: 화면 이름 · 날짜·시각 · 타임라인 · 사용자 -->
+  <header class="top">
+    <h1 id="pgTitle">대시보드</h1>
+    <div class="now"><span class="live" id="live">●</span><span id="date"></span><b id="clock">09:30</b></div>
+    <div class="tlwrap">
+      <canvas id="tl" tabindex="0" role="slider" aria-label="시각 (←→ 5분씩)" aria-valuemin="0" aria-valuemax="660" title="끌어서 지난 시각 보기 · 파랑 카세트 담김, 청록 배송 완료, 위쪽 삼각형 이슈 발생"></canvas>
+    </div>
+    <div class="controls">
+      <input class="gsearch" id="gq" type="search" placeholder="기사 · 셀 · 간선 찾기 ( / )" aria-label="기사 번호, 셀 이름, 간선 번호로 찾기" autocomplete="off">
+      <button class="speed" id="speed" title="재생 속도: 실제 1초에 흐르는 시간">5분/초</button>
+      <button class="play" id="play" aria-label="재생">
+        <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5v14l11-7z"/></svg>
+        <svg viewBox="0 0 24 24" class="i-pause"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>
+      </button>
+      <a class="user" href="login.html" title="운영 관리자 · 누르면 로그아웃" aria-label="운영 관리자 로그아웃">관</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- 대시보드 -->
+    <section class="view" id="v-dash">
+      <div class="kpis" id="kpis"></div>
+      <div class="card">
+        <div class="card-head"><h2>공정 흐름 <span class="h-sub">누적 · 최근 30분 처리 속도 · 단계 사이 대기</span></h2><div class="flow-note" id="flowNote"></div></div>
+        <div class="flow" id="flow"></div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div class="card-head"><h2>셀 현황 <span class="h-sub">이번 회전 카세트 채움</span></h2><div class="legend" id="cellLegend"></div></div>
+          <div class="cells" id="cellsA"></div>
+          <div class="line"><span>분류 라인</span></div>
+          <div class="cells" id="cellsB"></div>
+          <div class="detail" id="detail"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2 id="actTitle">조치 필요</h2><button class="link" data-go="issues">전체 보기</button></div>
+          <ul class="alerts" id="alerts"></ul>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2 id="soonTitle">곧 출차</h2><button class="link" data-go="drivers" data-sort="next">전체 일정</button></div>
+        <table class="tbl" id="soon"></table>
+      </div>
+    </section>
+
+    <!-- 셀 · 로봇 -->
+    <section class="view" id="v-cells">
+      <div class="kpis" id="fleet"></div>
+      <div class="card" id="ftCard">
+        <div class="card-head"><h2>고장 시험 <span class="count">로봇이 멈추면 출차가 얼마나 늦어지나</span></h2><div class="ft-ctl" id="ftCtl"></div></div>
+        <div id="ft"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>셀별 상태</h2><div class="legend" id="botLegend"></div></div>
+        <table class="tbl" id="cellTbl"></table>
+      </div>
+    </section>
+
+    <!-- 기사 · 출고 -->
+    <section class="view" id="v-drivers">
+      <div class="card" id="dayCard">
+        <div class="card-head"><h2>기사 하루 비교 <span class="count">같은 기사 · 같은 물량을 현행과 레디박스로</span></h2><select id="dayDrv" aria-label="비교할 기사"></select></div>
+        <div id="day"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>출고 일정</h2>
+          <div class="filters">
+            <input id="fQ" type="search" placeholder="기사 번호 (Enter: 경로)">
+            <select id="fCell"><option value="">모든 셀</option></select>
+            <select id="fState">
+              <option value="">모든 상태</option><option value="fill">담는 중</option><option value="ready">카세트 준비됨</option>
+              <option value="load">상차 중</option><option value="wait">복귀 · 대기</option><option value="away">배송 중</option><option value="done">배송 끝</option>
+            </select>
+            <span class="count" id="fCount"></span>
+          </div>
+        </div>
+        <div class="scroll"><table class="tbl" id="drvTbl"></table></div>
+      </div>
+    </section>
+
+    <!-- 배송 경로 -->
+    <section class="view" id="v-map">
+      <div class="kpis" id="mapKpi"></div>
+      <div class="grid map-grid">
+        <div class="card">
+          <div class="card-head"><h2 id="mapTitle">배송 경로</h2><div class="legend" id="mapLegend"></div></div>
+          <canvas id="routeMap"></canvas>
+          <div id="kmap"></div>
+          <div class="map-src">정류장·도로 거리: 인천 미추홀구 인하대 주변 · 도로·건물 데이터 © OpenStreetMap contributors</div>
+        </div>
+        <div class="side-col">
+          <div class="card">
+            <div class="card-head"><h2>전체 차량</h2><select id="mapDrv"></select></div>
+            <canvas id="mini"></canvas>
+            <div class="legend mini-leg"><span style="--c:#0e1440">이동 중</span><span style="--c:#3b4fd8">배송 중</span><span style="--c:#d92d3a">고른 차</span></div>
+          </div>
+          <div class="card" id="routeBody"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>배송 중 차량 <span class="count" id="fleetCount"></span></h2><div class="tabs" id="fleetSort"><button data-v="early" class="on">복귀 빠른 순</button><button data-v="late">복귀 늦은 순</button></div></div>
+        <table class="tbl" id="fleetTbl"></table>
+      </div>
+    </section>
+
+    <!-- 간선 · 하차 -->
+    <section class="view" id="v-trunks">
+      <div class="kpis three" id="docks"></div>
+      <div class="card">
+        <div class="card-head"><h2>오늘 간선</h2><span class="count" id="trkCount"></span></div>
+        <table class="tbl" id="trkTbl"></table>
+      </div>
+    </section>
+
+    <!-- 현장 CCTV -->
+    <section class="view" id="v-cctv">
+      <div class="cctv">
+        <div class="cam-main">
+          <div class="cam-frame" id="camFrame"><div class="cam-wait" id="camWait">카메라 연결 중…</div></div>
+          <div class="cam-ovl"><b id="camId">CAM 01</b><span id="camName"></span><span class="cam-rec">● REC</span></div>
+          <div class="cam-ts" id="camTs"></div>
+        </div>
+        <div class="cam-list" id="camList"></div>
+      </div>
+    </section>
+
+    <!-- 이슈 관리 -->
+    <section class="view" id="v-issues">
+      <div class="kpis three" id="issueKpi"></div>
+      <div class="card" id="drvRepCard" hidden>
+        <div class="card-head"><h2>기사 신고 <span class="h-sub">배송 기사 앱에서 보낸 내용</span></h2></div>
+        <table class="tbl" id="drvRep"></table>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>이슈 기록</h2>
+          <div class="tabs" id="issueTabs"><button data-v="all" class="on">전체</button><button data-v="open">조치 중</button><button data-v="done">해결</button></div>
+        </div>
+        <table class="tbl" id="issueTbl"></table>
+      </div>
+    </section>
+
+    <!-- 리포트 -->
+    <section class="view" id="v-report">
+      <div class="kpis" id="repKpi"></div>
+      <div class="card">
+        <div class="card-head"><h2>운영 지표 <span class="h-sub">오늘 일정 전체 기준 · 현행은 같은 물량 모의실험</span></h2></div>
+        <table class="tbl score" id="score"></table>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>병목과 개선 여지 <span class="h-sub">오늘 기록에서 계산 · 조치는 검토용 제안</span></h2></div>
+        <ol class="insight" id="insight"></ol>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>30분 단위 처리량</h2><div class="legend" id="repLegend"></div></div>
+        <div class="chart" id="repChart"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>시간대별</h2><button class="link" id="csv">CSV 내려받기</button></div>
+        <table class="tbl" id="repTbl"></table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="../viz/data.js"></script>
+<script src="../viz/stage.js"></script>
+<script src="config.js"></script>
+<script src="routes_data.js"></script>
+<script src="common.js"></script>
+<script src="route.js"></script>
+<script src="live.js"></script>
+<script src="kakao.js"></script>
+<script src="ops.js"></script>
+</body>
+</html>

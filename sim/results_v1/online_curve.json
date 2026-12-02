@@ -1,0 +1,86 @@
+[
+ {
+  "policy": "A1 구역 5개 순서",
+  "n": 150,
+  "miss_pct_mean": 0.0,
+  "miss_pct_sd": 0.0,
+  "all_placed_share": 1.0
+ },
+ {
+  "policy": "A1 구역 5개 순서",
+  "n": 200,
+  "miss_pct_mean": 0.0,
+  "miss_pct_sd": 0.0,
+  "all_placed_share": 1.0
+ },
+ {
+  "policy": "A1 구역 5개 순서",
+  "n": 250,
+  "miss_pct_mean": 1.73,
+  "miss_pct_sd": 2.38,
+  "all_placed_share": 0.57
+ },
+ {
+  "policy": "B0 오는 대로(순서 무시)",
+  "n": 150,
+  "miss_pct_mean": 0.0,
+  "miss_pct_sd": 0.0,
+  "all_placed_share": 1.0
+ },
+ {
+  "policy": "B0 오는 대로(순서 무시)",
+  "n": 200,
+  "miss_pct_mean": 0.12,
+  "miss_pct_sd": 0.31,
+  "all_placed_share": 0.87
+ },
+ {
+  "policy": "B0 오는 대로(순서 무시)",
+  "n": 250,
+  "miss_pct_mean": 1.68,
+  "miss_pct_sd": 1.72,
+  "all_placed_share": 0.13
+ },
+ {
+  "policy": "B1 오는 대로+구역 자리 미리 나눔(오차 0)",
+  "n": 150,
+  "miss_pct_mean": 6.36,
+  "miss_pct_sd": 2.08,
+  "all_placed_share": 0.0
+ },
+ {
+  "policy": "B1 오는 대로+구역 자리 미리 나눔(오차 0)",
+  "n": 200,
+  "miss_pct_mean": 10.18,
+  "miss_pct_sd": 2.86,
+  "all_placed_share": 0.0
+ },
+ {
+  "policy": "B1 오는 대로+구역 자리 미리 나눔(오차 0)",
+  "n": 250,
+  "miss_pct_mean": 12.56,
+  "miss_pct_sd": 2.6,
+  "all_placed_share": 0.0
+ },
+ {
+  "policy": "B2 오는 대로+구역 자리 미리 나눔(오차 20%)",
+  "n": 150,
+  "miss_pct_mean": 6.36,
+  "miss_pct_sd": 2.11,
+  "all_placed_share": 0.0
+ },
+ {
+  "policy": "B2 오는 대로+구역 자리 미리 나눔(오차 20%)",
+  "n": 200,
+  "miss_pct_mean": 10.15,
+  "miss_pct_sd": 2.73,
+  "all_placed_share": 0.0
+ },
+ {
+  "policy": "B2 오는 대로+구역 자리 미리 나눔(오차 20%)",
+  "n": 250,
+  "miss_pct_mean": 12.71,
+  "miss_pct_sd": 2.7,
+  "all_placed_share": 0.0
+ }
+]
